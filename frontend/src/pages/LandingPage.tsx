@@ -198,7 +198,7 @@ const Features = ({ t }: { t: any }) => {
               <span className="opacity-40">pour chaque interaction.</span>
             </h2>
             <p className="text-sm md:text-base leading-relaxed max-w-lg" style={{ color: t.textMid }}>
-              SmartQueue transforme l'attente en une expérience positive et productive, tout en optimisant vos ressources internes.
+              SmartQ transforme l'attente en une expérience positive et productive, tout en optimisant vos ressources internes.
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -303,7 +303,7 @@ const HowItWorks = ({ t }: { t: any }) => {
             <span className="opacity-40">Du ticket à l'analyse.</span>
           </h2>
           <p className="max-w-2xl mx-auto text-base md:text-lg leading-relaxed" style={{ color: t.textMid }}>
-            Une expérience fluide pour vos usagers et un contrôle total pour vos équipes. Découvrez comment SmartQueue révolutionne la gestion des files d'attente.
+            Une expérience fluide pour vos usagers et un contrôle total pour vos équipes. Découvrez comment SmartQ révolutionne la gestion des files d'attente.
           </p>
         </div>
         
@@ -420,7 +420,7 @@ const Ecosystem = ({ t }: { t: any }) => {
 const FAQ = ({ t }: { t: any }) => {
   const faqs = [
     {
-      q: "Comment fonctionne SmartQueue ?",
+      q: "Comment fonctionne SmartQ ?",
       a: "Les usagers prennent un ticket depuis l'application mobile ou en scannant le QR code du service, suivent leur position en temps réel et sont prévenus quand leur tour approche. Les agents appellent les tickets depuis leur tableau de bord web ou mobile."
     },
     {
@@ -550,7 +550,7 @@ export default function LandingPage() {
           <div className="flex items-center gap-10">
             <Link to="/" className="text-xl font-black tracking-tighter flex items-center gap-2">
               <div className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-[10px] font-black" style={{ background: t.accent }}>SQ</div>
-              <span>SmartQueue</span>
+              <span>SmartQ</span>
             </Link>
             <div className="hidden md:flex items-center gap-6">
               {[['features', 'Fonctionnalités'], ['ecosystem', 'Écosystème'], ['pricing', 'Tarifs'], ['faq', 'FAQ']].map(([id, label]) => (
@@ -586,7 +586,7 @@ export default function LandingPage() {
       </main>
       <footer className="py-16 px-6 border-t border-border" style={{ borderColor: t.border , background:t.surface}}>
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-10 text-[11px] font-bold" style={{ color: t.textMid }}>
-          <div className="flex items-center gap-2"><div className="w-5 h-5 rounded-md flex items-center justify-center text-white text-[8px] font-black" style={{ background: t.accent }}>SQ</div><span>© {new Date().getFullYear()} SmartQueue</span></div>
+          <div className="flex items-center gap-2"><div className="w-5 h-5 rounded-md flex items-center justify-center text-white text-[8px] font-black" style={{ background: t.accent }}>SQ</div><span>© {new Date().getFullYear()} SmartQ</span></div>
           <div className="flex gap-10">
             <Link to="/login" className="hover:text-blue-500">Connexion</Link><Link to="/signup" className="hover:text-blue-500">Créer un compte</Link><a href="#faq" className="hover:text-blue-500">FAQ</a>
           </div>

@@ -92,7 +92,7 @@ export default function Signup() {
             Créer votre compte établissement
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Commencez avec SmartQueue pour votre entreprise
+            Commencez avec SmartQ pour votre entreprise
           </p>
         </div>
 
@@ -526,7 +526,7 @@ export default function Signup() {
         </div>
 
         <div className="mt-6 text-center text-xs text-muted-foreground">
-          <p>© {new Date().getFullYear()} SmartQueue. Tous droits réservés.</p>
+          <p>© {new Date().getFullYear()} SmartQ. Tous droits réservés.</p>
         </div>
       </div>
     </div>

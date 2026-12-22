@@ -307,7 +307,7 @@ export default function Sidebar() {
               SQ
             </div>
             <span className="text-lg font-bold bg-gradient-to-r from-blue-600 to-blue-400 bg-clip-text text-transparent">
-              SmartQueue
+              SmartQ
             </span>
           </div>
         ) : (
@@ -320,7 +320,7 @@ export default function Sidebar() {
                   </div>
                 </TooltipTrigger>
                 <TooltipContent side="right" className="bg-background border-border">
-                  <p>SmartQueue</p>
+                  <p>SmartQ</p>
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>

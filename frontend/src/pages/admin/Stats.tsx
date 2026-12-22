@@ -326,7 +326,7 @@ export default function Stats() {
       {/* ── Header ── */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Analytics SmartQueue</h1>
+          <h1 className="text-2xl font-bold text-foreground">Analytics SmartQ</h1>
           <p className="text-sm text-muted-foreground mt-0.5">
             {advanced
               ? `${parseApiDate(advanced.from)?.toLocaleDateString('fr-FR') ?? ''} → ${parseApiDate(advanced.to)?.toLocaleDateString('fr-FR') ?? ''}`

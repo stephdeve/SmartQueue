@@ -120,7 +120,7 @@ const PageLoaderHome = () => {
             <Activity className="h-5 w-5 text-primary-foreground" />
           </div>
           <div>
-            <p className="font-bold text-lg text-foreground">SmartQueue</p>
+            <p className="font-bold text-lg text-foreground">SmartQ</p>
             <p className="text-xs text-muted-foreground leading-none">
               Gestion de vos files d'attente
             </p>
@@ -158,7 +158,7 @@ const UserHome = () => (
   <div className="max-w-xl mx-auto py-16 px-4 text-center space-y-4">
     <h1 className="text-2xl font-bold text-foreground">Espace établissement</h1>
     <p className="text-muted-foreground">
-      Pour prendre un ticket et suivre votre position, utilisez l'application mobile SmartQueue. Pour gérer les files
+      Pour prendre un ticket et suivre votre position, utilisez l'application mobile SmartQ. Pour gérer les files
       d'attente de votre établissement, choisissez une offre : votre période d'essai démarre immédiatement.
     </p>
     <Link

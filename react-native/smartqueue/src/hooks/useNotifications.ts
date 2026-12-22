@@ -315,7 +315,7 @@ export const useNotifications = () => {
   const showPermissionAlert = useCallback(() => {
     showWarning(
       "Notifications requises",
-      "SmartQueue a besoin de vous notifier quand c'est votre tour dans la file d'attente.",
+      "SmartQ a besoin de vous notifier quand c'est votre tour dans la file d'attente.",
       "Autoriser",
       () => requestPermission(),
       "Annuler",
@@ -331,7 +331,7 @@ export const useNotifications = () => {
         await Notifications.setNotificationChannelAsync(
           ANDROID_DEFAULT_CHANNEL_ID,
           {
-            name: "SmartQueue",
+            name: "SmartQ",
             importance: Notifications.AndroidImportance.MAX,
             vibrationPattern: [0, 250, 250, 250],
             lightColor: "#3B82F6",
@@ -344,7 +344,7 @@ export const useNotifications = () => {
         await Notifications.setNotificationChannelAsync(
           ANDROID_CALLS_CHANNEL_ID,
           {
-            name: "SmartQueue — Appel de ticket",
+            name: "SmartQ — Appel de ticket",
             description:
               "Alerte haute priorité quand votre ticket est appelé au guichet",
             importance: Notifications.AndroidImportance.MAX,

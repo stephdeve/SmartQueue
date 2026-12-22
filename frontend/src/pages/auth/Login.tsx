@@ -51,7 +51,7 @@ export default function Login() {
             <span className="text-2xl font-bold text-white">SQ</span>
           </div>
           <h1 className="text-2xl font-bold text-foreground">
-            Bienvenue sur SmartQueue
+            Bienvenue sur SmartQ
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Connectez-vous pour accéder à votre espace
@@ -208,7 +208,7 @@ export default function Login() {
         </div>
 
         <div className="mt-6 text-center text-xs text-muted-foreground">
-          <p>© {new Date().getFullYear()} SmartQueue. Tous droits réservés.</p>
+          <p>© {new Date().getFullYear()} SmartQ. Tous droits réservés.</p>
         </div>
       </div>
     </div>

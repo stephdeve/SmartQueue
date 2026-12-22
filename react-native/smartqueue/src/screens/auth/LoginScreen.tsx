@@ -199,7 +199,7 @@ export const LoginScreen: React.FC = () => {
       });
       
       // Succès de la connexion
-      showSuccess('✅ Connexion réussie', 'Bienvenue sur SmartQueue !');
+      showSuccess('✅ Connexion réussie', 'Bienvenue sur SmartQ !');
       
       // Redirection après un court délai
       setTimeout(() => {
@@ -275,7 +275,7 @@ export const LoginScreen: React.FC = () => {
               <View style={styles.logoContainer}>
                 <Ionicons name="timer-outline" size={48} color="#FFF" />
               </View>
-              <Text style={styles.logoText}>SmartQueue</Text>
+              <Text style={styles.logoText}>SmartQ</Text>
               <Text style={styles.tagline}>Gérez vos files d’attente</Text>
             </LinearGradient>
           </Animated.View>

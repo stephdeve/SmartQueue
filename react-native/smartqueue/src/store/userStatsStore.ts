@@ -107,7 +107,7 @@ const BADGE_DEFINITIONS: Omit<Badge, "progress" | "unlockedAt">[] = [
   {
     type: "FIRST_TICKET",
     name: "Premier Pas",
-    description: "Votre premier ticket SmartQueue",
+    description: "Votre premier ticket SmartQ",
     icon: "footsteps",
     color: "#10B981",
     maxProgress: 1,

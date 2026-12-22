@@ -16,6 +16,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useCustomAlert } from '../../src/hooks/useCustomAlert';
 import { useTheme } from '../../src/hooks/useTheme';
+import { appInfo } from "../../src/config/appInfo";
 
 interface MenuItem {
   id: string;
@@ -188,7 +189,7 @@ export default function AgentProfileScreen() {
           </View>
         </TouchableOpacity>
 
-        <Text style={[styles.version, { color: colors.textTertiary }]}>SmartQueue Agent v1.0.0</Text>
+        <Text style={[styles.version, { color: colors.textTertiary }]}>SmartQ Agent v{appInfo.version}</Text>
       </View>
       {AlertComponent}
     </ScrollView>

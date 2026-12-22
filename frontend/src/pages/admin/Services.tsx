@@ -413,7 +413,7 @@ export default function Services() {
       doc.setFont("helvetica", "normal");
       doc.setTextColor(60, 60, 60);
       doc.text(
-        "• Scannez ce QR code avec l'application SmartQueue",
+        "• Scannez ce QR code avec l'application SmartQ",
         25,
         infoY + 55,
       );
@@ -431,7 +431,7 @@ export default function Services() {
       doc.setFontSize(9);
       doc.setTextColor(150, 150, 150);
       doc.text(
-        "SmartQueue - Système de gestion de files d'attente",
+        "SmartQ - Système de gestion de files d'attente",
         pageWidth / 2,
         280,
         { align: "center" },

@@ -32,7 +32,7 @@ const faqData: FAQItem[] = [
   },
   {
     question: 'Comment fonctionnent les notifications ?',
-    answer: 'SmartQueue vous envoie des notifications push lorsque vous êtes appelé, ou quand il reste peu de personnes avant vous.'
+    answer: 'SmartQ vous envoie des notifications push lorsque vous êtes appelé, ou quand il reste peu de personnes avant vous.'
   },
   {
     question: 'Que se passe-t-il si je manque mon tour ?',
@@ -44,7 +44,7 @@ const faqData: FAQItem[] = [
   },
   {
     question: 'Puis-je réserver à l\'avance ?',
-    answer: 'Actuellement, SmartQueue ne propose pas de réservation à l\'avance. Vous rejoignez la file en temps réel.'
+    answer: 'Actuellement, SmartQ ne propose pas de réservation à l\'avance. Vous rejoignez la file en temps réel.'
   }
 ];
 

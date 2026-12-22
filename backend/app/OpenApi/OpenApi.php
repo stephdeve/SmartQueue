@@ -4,7 +4,7 @@ namespace App\OpenApi;
 
 /**
  * @OA\Info(
- *   title="Smart Queue API",
+ *   title="SmartQ API",
  *   version="1.0.0",
  *   description="API de gestion intelligente des files d’attente (Laravel 11)."
  * )

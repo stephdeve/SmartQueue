@@ -23,6 +23,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useCustomAlert } from '../../hooks/useCustomAlert';
 import { useServerConfig } from '../../hooks/useServerConfig';
+import { appInfo } from '../../config/appInfo';
 import { useTheme } from '../../hooks/useTheme';
 import { CustomActionSheet, Option } from '../../components/ui/CustomActionSheet';
 
@@ -331,7 +332,7 @@ export const ProfileScreen: React.FC = () => {
         </TouchableOpacity>
 
         <Text style={[styles.versionText, { color: colors.textTertiary }]}>
-          SmartQueue v1.0.0
+          SmartQ v{appInfo.version}
         </Text>
       </View>
 

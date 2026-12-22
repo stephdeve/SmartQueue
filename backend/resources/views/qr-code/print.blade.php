@@ -106,7 +106,7 @@
     <div class="instructions">
         <h3>Instructions pour les usagers:</h3>
         <ul>
-            <li>Scannez ce QR code avec l'application SmartQueue</li>
+            <li>Scannez ce QR code avec l'application SmartQ</li>
             <li>Un ticket sera automatiquement créé pour ce service</li>
             <li>Consultez votre position dans la file d'attente en temps réel</li>
             <li>Vous serez notifié lorsque votre tour approche</li>
@@ -114,7 +114,7 @@
     </div>
     
     <div class="footer">
-        <p>SmartQueue - Système de gestion de files d'attente</p>
+        <p>SmartQ - Système de gestion de files d'attente</p>
         <p>Ce QR code est permanent et peut être utilisé chaque jour</p>
     </div>
 </body>

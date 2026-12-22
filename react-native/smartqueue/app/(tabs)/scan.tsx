@@ -122,7 +122,7 @@ export default function ScanScreen() {
 
         // Legacy establishment QR code handling
         if (!establishmentId) {
-          showError("QR Code invalide", "Ce QR code n'est pas un code SmartQueue valide.");
+          showError("QR Code invalide", "Ce QR code n'est pas un code SmartQ valide.");
           setScanned(false);
           setIsProcessing(false);
           return;
@@ -172,7 +172,7 @@ export default function ScanScreen() {
           </View>
           <Text style={styles.permissionTitle}>Accès à la caméra requis</Text>
           <Text style={styles.permissionText}>
-            Pour scanner des QR codes, SmartQueue a besoin d&apos;accéder à
+            Pour scanner des QR codes, SmartQ a besoin d&apos;accéder à
             votre caméra.
           </Text>
           <TouchableOpacity

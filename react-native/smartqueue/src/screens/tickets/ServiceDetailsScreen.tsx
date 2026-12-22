@@ -406,7 +406,7 @@ export const ServiceDetailsScreen: React.FC = () => {
     try {
       await Share.share({
         title: establishment.name,
-        message: `Rejoignez la file d'attente virtuelle de ${establishment.name} sur SmartQueue!`,
+        message: `Rejoignez la file d'attente virtuelle de ${establishment.name} sur SmartQ!`,
       });
     } catch (error) {
       console.error("Error sharing:", error);

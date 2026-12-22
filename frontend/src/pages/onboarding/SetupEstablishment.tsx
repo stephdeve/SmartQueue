@@ -80,7 +80,7 @@ export default function SetupEstablishment() {
     <div className="max-w-4xl flex flex-col h-screen items-center justify-center mx-auto space-y-8">
       <div>
         <h1 className="text-2xl font-bold text-blue-500">
-          Bienvenue sur SmartQueue
+          Bienvenue sur SmartQ
         </h1>
         <p className="text-sm text-muted-foreground">
           Créer votre premier établissement pour commencer

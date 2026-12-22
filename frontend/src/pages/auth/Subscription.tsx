@@ -3,7 +3,7 @@
  * Choix de l'offre d'un établissement (catalogue servi par GET /api/plans).
  *
  * Aucun paiement n'est encaissé en ligne : la souscription ouvre une période
- * d'essai et l'abonnement est activé par l'équipe SmartQueue à réception du
+ * d'essai et l'abonnement est activé par l'équipe SmartQ à réception du
  * règlement (back-office super admin → Abonnements).
  */
 import { useState } from 'react'
@@ -104,7 +104,7 @@ export default function SubscriptionPlan() {
                 SQ
               </div>
               <span className="text-xl font-bold bg-gradient-to-r from-blue-600 to-blue-400 bg-clip-text text-transparent dark:from-blue-400 dark:to-blue-300">
-                SmartQueue
+                SmartQ
               </span>
             </div>
             <div className="flex items-center gap-4">
@@ -134,7 +134,7 @@ export default function SubscriptionPlan() {
           </h1>
           <p className="text-xl text-gray-600 dark:text-gray-300 mb-8 max-w-2xl mx-auto">
             Votre espace est utilisable immédiatement pendant {trialDays} jours d'essai. L'abonnement est activé par
-            l'équipe SmartQueue à réception de votre règlement.
+            l'équipe SmartQ à réception de votre règlement.
           </p>
 
           {/* Billing Toggle */}
@@ -290,7 +290,7 @@ export default function SubscriptionPlan() {
                 <CalendarClock className="h-5 w-5 text-gray-500 dark:text-gray-300 shrink-0 mt-0.5" />
                 <p className="text-sm text-gray-600 dark:text-gray-300">
                   Aucun paiement n'est demandé maintenant. Vous disposez de {trialDays} jours d'essai ; l'équipe
-                  SmartQueue vous contactera pour le règlement et activera l'abonnement à sa réception.
+                  SmartQ vous contactera pour le règlement et activera l'abonnement à sa réception.
                 </p>
               </div>
             </div>
@@ -322,7 +322,7 @@ export default function SubscriptionPlan() {
       <div className="bg-gray-50 dark:bg-gray-900 py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">Pourquoi choisir SmartQueue ?</h2>
+            <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">Pourquoi choisir SmartQ ?</h2>
           </div>
 
           <div className="grid md:grid-cols-3 gap-8">
@@ -362,7 +362,7 @@ export default function SubscriptionPlan() {
       {/* Footer */}
       <div className="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-sm text-gray-600 dark:text-gray-300">
-          © {new Date().getFullYear()} SmartQueue. Tous droits réservés.
+          © {new Date().getFullYear()} SmartQ. Tous droits réservés.
         </div>
       </div>
     </div>

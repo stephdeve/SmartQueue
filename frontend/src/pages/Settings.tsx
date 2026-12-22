@@ -255,7 +255,7 @@ export default function Settings() {
                     )}
                     {status === 'trial' && (
                       <p className="text-sm text-muted-foreground">
-                        L'abonnement sera activé par l'équipe SmartQueue à réception de votre règlement.
+                        L'abonnement sera activé par l'équipe SmartQ à réception de votre règlement.
                       </p>
                     )}
                     {requestedPlan && (

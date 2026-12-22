@@ -53,7 +53,7 @@ export const AboutAppScreen: React.FC = () => {
           <View style={[styles.logoContainer, { backgroundColor: colors.surface }]}>
             <Ionicons name="ticket" size={36} color={colors.primary} />
           </View>
-          <Text style={styles.appName}>SmartQueue</Text>
+          <Text style={styles.appName}>SmartQ</Text>
           {!!appInfo.version && <Text style={styles.version}>Version {appInfo.version}</Text>}
         </View>
       </LinearGradient>
@@ -67,7 +67,7 @@ export const AboutAppScreen: React.FC = () => {
         <View style={styles.section}>
           <Text style={[styles.sectionTitle, { color: colors.textTertiary }]}>Notre mission</Text>
           <Text style={[styles.description, { color: colors.textSecondary, backgroundColor: colors.surface, borderColor: colors.border }]}>
-            SmartQueue révolutionne la gestion des files d’attente en permettant aux clients de rejoindre une file virtuellement, sans attendre physiquement.
+            SmartQ révolutionne la gestion des files d’attente en permettant aux clients de rejoindre une file virtuellement, sans attendre physiquement.
           </Text>
         </View>
 
@@ -105,7 +105,7 @@ export const AboutAppScreen: React.FC = () => {
 
         {/* Copyright compact */}
         <Text style={[styles.copyright, { color: colors.textTertiary }]}>
-          © {new Date().getFullYear()} SmartQueue
+          © {new Date().getFullYear()} SmartQ
         </Text>
         <Text style={[styles.copyrightSub, { color: colors.textTertiary }]}>
           Conçu avec ❤️ au Bénin
