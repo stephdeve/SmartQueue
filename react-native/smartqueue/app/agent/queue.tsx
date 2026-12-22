@@ -21,6 +21,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useThemeColors } from "../../src/hooks/useThemeColors";
 import { useCustomAlert } from "../../src/hooks/useCustomAlert";
 import axiosClient from "../../src/api/axiosClient";
+import { reverbOptions, startPollingFallback } from "../../src/api/realtime";
 import { useFocusEffect } from "@react-navigation/native";
 import Echo from "laravel-echo";
 import Pusher from "pusher-js";
@@ -730,35 +731,18 @@ export default function AgentQueue() {
   useFocusEffect(
     useCallback(() => {
       let isActive = true;
+      let stopPollingFallback: (() => void) | null = null;
       const connectRealtime = async () => {
         if (!serviceId || echoRef.current) return;
         const token = await AsyncStorage.getItem("access_token");
-        if (!token) return;
+        if (!token || !isActive) return;
 
-        const wsUrlStr = process.env.EXPO_PUBLIC_WS_URL || "wss://reverb-production-b4e5.up.railway.app";
-        const isWss = wsUrlStr.startsWith("wss://");
-        const hostWithoutScheme = wsUrlStr.replace("wss://", "").replace("ws://", "");
-        const host = hostWithoutScheme.split(":")[0];
-
-        const echo = new Echo({
-          broadcaster: "reverb",
-          key: process.env.EXPO_PUBLIC_REVERB_APP_KEY || "smartqueue_key",
-          appid: process.env.EXPO_PUBLIC_REVERB_APP_ID || "smartqueue_id",
-          wsHost: host,
-          wsPort: isWss ? 443 : 80,
-          wssPort: 443,
-          forceTLS: isWss,
-          enabledTransports: ["ws", "wss"],
-          authorizer: (channel: any) => ({
-            authorize: (socketId: string, callback: Function) => {
-              axiosClient.post("/broadcasting/auth", { socket_id: socketId, channel_name: channel.name })
-                .then((response) => callback(false, response.data))
-                .catch((error) => callback(true, error));
-            },
-          }),
-        });
-
+        const echo = new Echo(reverbOptions());
         echoRef.current = echo;
+        // Repli en polling tant que la socket n'est pas connectée
+        stopPollingFallback = startPollingFallback(echo, () => {
+          if (isActive) fetchData();
+        });
         echo.join(`service.${serviceId}`)
           .listen(".user.en_route", (e: any) => { if (isActive) { fetchData(); addActivity('en_route', e?.ticket_number || '?', 'En route vers le guichet'); } })
           .listen(".service.ticket.called", (e: any) => { if (isActive) { fetchData(); addActivity('called', e?.ticket_number || '?', 'Appelé'); } })
@@ -772,6 +756,7 @@ export default function AgentQueue() {
       connectRealtime();
       return () => {
         isActive = false;
+        stopPollingFallback?.();
         if (echoRef.current) { try { echoRef.current.leave(`service.${serviceId}`); echoRef.current.disconnect(); } catch {} echoRef.current = null; }
       };
     }, [serviceId, fetchData])

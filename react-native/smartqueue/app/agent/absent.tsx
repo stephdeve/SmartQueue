@@ -16,6 +16,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useThemeColors } from "../../src/hooks/useThemeColors";
 import { useAuth } from "../../src/store/authStore";
 import axiosClient from "../../src/api/axiosClient";
+import { reverbOptions, startPollingFallback } from "../../src/api/realtime";
 import { useFocusEffect } from "@react-navigation/native";
 import Echo from "laravel-echo";
 import Pusher from "pusher-js";
@@ -97,48 +98,19 @@ export default function AbsentTickets() {
   useFocusEffect(
     useCallback(() => {
       let isActive = true;
+      let stopPollingFallback: (() => void) | null = null;
 
       const connectRealtime = async () => {
         if (!serviceId || echoRef.current) return;
         const token = await AsyncStorage.getItem("access_token");
-        if (!token) return;
+        if (!token || !isActive) return;
 
-        const wsUrlStr =
-          process.env.EXPO_PUBLIC_WS_URL ||
-          "wss://reverb-production-b4e5.up.railway.app";
-        const isWss = wsUrlStr.startsWith("wss://");
-        const hostWithoutScheme = wsUrlStr
-          .replace("wss://", "")
-          .replace("ws://", "");
-        const hostParts = hostWithoutScheme.split(":");
-        const host = hostParts[0];
-        const portStr = hostParts[1];
-        const port = portStr ? parseInt(portStr, 10) : isWss ? 443 : 80;
-
-        const echo = new Echo({
-          broadcaster: "reverb",
-          key: process.env.EXPO_PUBLIC_REVERB_APP_KEY || "smartqueue_key",
-          appid: process.env.EXPO_PUBLIC_REVERB_APP_ID || "smartqueue_id",
-          wsHost: host,
-          wsPort: port,
-          wssPort: port,
-          forceTLS: isWss,
-          enabledTransports: ["ws", "wss"],
-          disableStats: true,
-          authorizer: (channel: any) => ({
-            authorize: (socketId: string, callback: Function) => {
-              axiosClient
-                .post("/broadcasting/auth", {
-                  socket_id: socketId,
-                  channel_name: channel.name,
-                })
-                .then((response) => callback(false, response.data))
-                .catch((error) => callback(true, error));
-            },
-          }),
-        });
-
+        const echo = new Echo(reverbOptions());
         echoRef.current = echo;
+        // Repli en polling tant que la socket n'est pas connectée
+        stopPollingFallback = startPollingFallback(echo, () => {
+          if (isActive) fetchData();
+        });
 
         echo
           .join(`service.${serviceId}`)
@@ -156,6 +128,7 @@ export default function AbsentTickets() {
 
       return () => {
         isActive = false;
+        stopPollingFallback?.();
         if (echoRef.current) {
           try {
             echoRef.current.leave(`service.${serviceId}`);

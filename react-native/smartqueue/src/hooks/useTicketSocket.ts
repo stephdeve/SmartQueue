@@ -23,7 +23,7 @@ import * as Notifications from "expo-notifications";
 import * as Haptics from "expo-haptics";
 import { useTicketStore } from "../store/ticketStore";
 import { useAuthStore } from "../store/authStore";
-import axiosClient from "../api/axiosClient";
+import { reverbOptions, startPollingFallback } from "../api/realtime";
 
 // Rendre Pusher disponible globalement pour Laravel Echo
 (window as any).Pusher = Pusher;
@@ -75,6 +75,7 @@ export const useTicketSocket = (ticketId: string | number | null) => {
   const reconnectAttempts = useRef(0);
   const subscribedUserId = useRef<number | null>(null);
   const resyncTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stopPollingFallback = useRef<(() => void) | null>(null);
 
   // ── Sélecteurs store ────────────────────────────────────────────────────────
   const {
@@ -137,63 +138,24 @@ export const useTicketSocket = (ticketId: string | number | null) => {
         return;
       }
 
-      const wsUrlStr =
-        process.env.EXPO_PUBLIC_WS_URL ||
-        "wss://reverb-production-b4e5.up.railway.app";
-      const isWss = wsUrlStr.startsWith("wss://");
-      const hostWithoutScheme = wsUrlStr
-        .replace("wss://", "")
-        .replace("ws://", "");
-      const hostParts = hostWithoutScheme.split(":");
-      const host = hostParts[0];
-      const portStr = hostParts[1];
-      const port = portStr ? parseInt(portStr, 10) : isWss ? 443 : 80;
-
+      const options = reverbOptions();
       console.log(
         "[Echo] Connexion à Reverb:",
-        host,
+        options.wsHost,
         "port:",
-        port,
+        options.wsPort,
         "TLS:",
-        isWss,
+        options.forceTLS,
       );
 
-      echoInstance.current = new Echo({
-        broadcaster: "reverb",
-        key: process.env.EXPO_PUBLIC_REVERB_APP_KEY || "smartqueue_key",
-        appid: process.env.EXPO_PUBLIC_REVERB_APP_ID || "smartqueue_id",
-        wsHost: host,
-        wsPort: port,
-        wssPort: port,
-        forceTLS: isWss,
-        enabledTransports: ["ws", "wss"],
-        disableStats: true,
-        authorizer: (channel: any) => ({
-          authorize: (socketId: string, callback: Function) => {
-            console.log(
-              "[Echo] Auth canal:",
-              channel.name,
-              "socket_id:",
-              socketId,
-            );
-            axiosClient
-              .post("/broadcasting/auth", {
-                socket_id: socketId,
-                channel_name: channel.name,
-              })
-              .then((response) => {
-                callback(false, response.data);
-              })
-              .catch((error) => {
-                console.error(
-                  "[Echo] Auth error:",
-                  error.response?.data || error,
-                );
-                callback(true, error);
-              });
-          },
-        }),
-      });
+      echoInstance.current = new Echo(options);
+
+      // Repli en polling tant que la socket n'est pas connectée
+      stopPollingFallback.current?.();
+      stopPollingFallback.current = startPollingFallback(
+        echoInstance.current,
+        scheduleResync,
+      );
 
       // ── Événements de connexion ──────────────────────────────────────────────
       const connection = echoInstance.current.connector.pusher.connection;
@@ -395,6 +357,9 @@ export const useTicketSocket = (ticketId: string | number | null) => {
     } catch (error) {
       console.error("[Echo] Erreur de connexion:", error);
       setWebSocketConnected(false);
+      if (!stopPollingFallback.current) {
+        stopPollingFallback.current = startPollingFallback(null, scheduleResync);
+      }
     }
   }, [
     ticketId,
@@ -413,6 +378,8 @@ export const useTicketSocket = (ticketId: string | number | null) => {
       clearTimeout(resyncTimer.current);
       resyncTimer.current = null;
     }
+    stopPollingFallback.current?.();
+    stopPollingFallback.current = null;
 
     if (echoInstance.current) {
       try {

@@ -1,7 +1,8 @@
 import axios, { AxiosResponse } from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { API_BASE_URL } from "../config/server";
 
-const BASE_URL = (process.env.EXPO_PUBLIC_API_URL || 'http://localhost:8000/api').replace(/\/+$/, '');
+const BASE_URL = API_BASE_URL;
 const DEBUG_MODE = process.env.EXPO_PUBLIC_DEBUG_MODE === 'true';
 
 // Types pour les tokens
@@ -18,7 +19,7 @@ interface ErrorResponse {
 // Création du client Axios
 const axiosClient = axios.create({
   baseURL: BASE_URL,
-  timeout: 30000, // Increased to 30s for Railway cold starts
+  timeout: 30000, // 30 s : réveil possible du service gratuit de Render
   headers: {
     "Content-Type": "application/json",
     Accept: "application/json",
