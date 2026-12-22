@@ -609,9 +609,9 @@ class TicketService
                     ]
                 ));
                 if (!empty($ticket->user->phone)) {
-                    dispatch(new SendSmsNotification($ticket->user->phone, 'Vous êtes appelé pour le ticket '.$ticket->number, [
+                    SendSmsNotification::dispatchIfAvailable($ticket->user->phone, 'Vous êtes appelé pour le ticket '.$ticket->number, [
                         'ticket_id' => $ticket->id,
-                    ]));
+                    ]);
                 }
             }
 
@@ -1199,9 +1199,9 @@ class TicketService
 
             // Send SMS if phone available
             if (!empty($ticket->user->phone)) {
-                dispatch(new SendSmsNotification($ticket->user->phone, 'Rappel: Votre ticket '.$ticket->number.' est appelé. Présentez-vous au guichet.', [
+                SendSmsNotification::dispatchIfAvailable($ticket->user->phone, 'Rappel: Votre ticket '.$ticket->number.' est appelé. Présentez-vous au guichet.', [
                     'ticket_id' => $ticket->id,
-                ]));
+                ]);
             }
         }
 

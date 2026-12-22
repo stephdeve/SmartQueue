@@ -136,18 +136,11 @@ class TicketsNotifyApproaching extends Command
                 continue;
             }
 
-            if ($prefs->push_enabled) {
-                dispatch(new SendPushNotification($ticket->user->id, $title, $body, [
-                    'type' => 'approaching',
-                    'ticket_id' => $ticket->id,
-                    'service_id' => $ticket->service_id,
-                    'position' => $position,
-                    'eta_minutes' => $etaMinutes,
-                ]));
-            }
-
-            if ($prefs->sms_enabled && !empty($ticket->user->phone)) {
-                dispatch(new SendSmsNotification(
+            // SMS si choisis et disponibles ; sinon une préférence SMS bascule sur
+            // le push (qui enregistre aussi la notification in-app).
+            $smsQueued = $prefs->sms_enabled
+                && !empty($ticket->user->phone)
+                && SendSmsNotification::dispatchIfAvailable(
                     $ticket->user->phone,
                     $body.' Ticket '.$ticket->number,
                     [
@@ -155,7 +148,16 @@ class TicketsNotifyApproaching extends Command
                         'ticket_id' => $ticket->id,
                         'service_id' => $ticket->service_id,
                     ]
-                ));
+                );
+
+            if ($prefs->push_enabled || ($prefs->sms_enabled && !$smsQueued)) {
+                dispatch(new SendPushNotification($ticket->user->id, $title, $body, [
+                    'type' => 'approaching',
+                    'ticket_id' => $ticket->id,
+                    'service_id' => $ticket->service_id,
+                    'position' => $position,
+                    'eta_minutes' => $etaMinutes,
+                ]));
             }
 
             $this->markNotified($prefs, $ticket->id, $position, $etaMinutes, $now, true);

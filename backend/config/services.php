@@ -42,6 +42,13 @@ return [
         'service_account_json' => env('FIREBASE_SERVICE_ACCOUNT_JSON'),
     ],
 
+    // Interrupteur des SMS (payants) : coupés tant que SMS_ENABLED n'est pas à true.
+    // Coupés, une préférence SMS bascule sur push + notification in-app, et
+    // GET /api/config renvoie sms_available=false pour que les clients masquent l'option.
+    'sms' => [
+        'enabled' => (bool) env('SMS_ENABLED', false),
+    ],
+
     // Twilio (SMS). Lu via config() : env() renvoie null après `config:cache`.
     'twilio' => [
         'sid' => env('TWILIO_SID'),

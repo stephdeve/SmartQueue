@@ -14,6 +14,7 @@ import { Theme } from '../../theme';
 import { useThemeColors } from '../../hooks/useThemeColors';
 import { useSettings } from '../../store/settingsStore';
 import { useCustomAlert } from '../../hooks/useCustomAlert';
+import { useServerConfig } from '../../hooks/useServerConfig';
 
 export const NotificationPrefsScreen: React.FC = () => {
   const insets = useSafeAreaInsets();
@@ -28,6 +29,8 @@ export const NotificationPrefsScreen: React.FC = () => {
     updateNotificationPreferences,
   } = useSettings();
   const { AlertComponent, showError } = useCustomAlert();
+  // Option SMS proposée seulement si le serveur envoie des SMS (SMS_ENABLED)
+  const { sms_available: smsAvailable } = useServerConfig();
   
   // Valeurs issues du store persisté (push/SMS synchronisés avec le serveur) :
   // des useState locaux se réinitialisaient à chaque ouverture de l'écran
@@ -67,7 +70,7 @@ export const NotificationPrefsScreen: React.FC = () => {
         {/* Canaux de notification */}
         <Text style={[styles.sectionTitle, { color: colors.textTertiary }]}>Canaux</Text>
         <View style={[styles.section, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <View style={[styles.row, { borderBottomColor: colors.border }]}>
+          <View style={[styles.row, { borderBottomColor: colors.border }, !smsAvailable && { borderBottomWidth: 0 }]}>
             <View style={styles.rowLeft}>
               <View style={[styles.iconBadge, { backgroundColor: colors.primary + "15" }]}>
                 <Ionicons name="notifications-outline" size={18} color={colors.primary} />
@@ -81,20 +84,22 @@ export const NotificationPrefsScreen: React.FC = () => {
               thumbColor="#FFFFFF"
             />
           </View>
-          <View style={[styles.row, { borderBottomWidth: 0 }]}>
-            <View style={styles.rowLeft}>
-              <View style={[styles.iconBadge, { backgroundColor: colors.success + "15" }]}>
-                <Ionicons name="chatbubble-outline" size={18} color={colors.success} />
+          {smsAvailable && (
+            <View style={[styles.row, { borderBottomWidth: 0 }]}>
+              <View style={styles.rowLeft}>
+                <View style={[styles.iconBadge, { backgroundColor: colors.success + "15" }]}>
+                  <Ionicons name="chatbubble-outline" size={18} color={colors.success} />
+                </View>
+                <Text style={[styles.rowLabel, { color: colors.textPrimary }]}>Alertes SMS</Text>
               </View>
-              <Text style={[styles.rowLabel, { color: colors.textPrimary }]}>Alertes SMS</Text>
+              <Switch
+                value={smsEnabled}
+                onValueChange={setSmsEnabled}
+                trackColor={{ false: colors.border, true: colors.primary }}
+                thumbColor="#FFFFFF"
+              />
             </View>
-            <Switch
-              value={smsEnabled}
-              onValueChange={setSmsEnabled}
-              trackColor={{ false: colors.border, true: colors.primary }}
-              thumbColor="#FFFFFF"
-            />
-          </View>
+          )}
         </View>
 
         {/* Types de notification */}

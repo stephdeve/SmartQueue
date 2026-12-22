@@ -88,6 +88,9 @@ Route::prefix('onboarding')->group(function () {
 // Offres d'abonnement (catalogue public)
 Route::get('plans', [PlanController::class, 'index']);
 
+// Fonctions disponibles sur ce serveur (ex. sms_available), lues par les clients
+Route::get('config', \App\Http\Controllers\Api\AppConfigController::class);
+
 // Établissements (public: recherche; détails: public)
 Route::get('establishments', [EstablishmentController::class, 'index']); // ?lat&lng&radius
 Route::get('establishments/nearby', [EstablishmentController::class, 'index']); // alias mobile: ?lat&lng&radius

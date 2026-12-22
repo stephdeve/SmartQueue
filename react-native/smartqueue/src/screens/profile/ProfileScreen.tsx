@@ -22,6 +22,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useCustomAlert } from '../../hooks/useCustomAlert';
+import { useServerConfig } from '../../hooks/useServerConfig';
 import { useTheme } from '../../hooks/useTheme';
 import { CustomActionSheet, Option } from '../../components/ui/CustomActionSheet';
 
@@ -181,6 +182,9 @@ export const ProfileScreen: React.FC = () => {
   const [alertTimingVisible, setAlertTimingVisible] = useState(false);
   const [transportModeVisible, setTransportModeVisible] = useState(false);
 
+  // Canaux SMS proposés seulement si le serveur envoie des SMS (SMS_ENABLED) ;
+  // sinon une préférence SMS existante part en push côté serveur.
+  const { sms_available: smsAvailable } = useServerConfig();
   const alertChannelOptions: Option[] = [
     { label: 'Notifications push', value: 'push', icon: 'notifications-outline' },
     { label: 'SMS', value: 'sms', icon: 'chatbubble-outline' },
@@ -266,7 +270,9 @@ export const ProfileScreen: React.FC = () => {
     {
       title: 'ALERTES',
       items: [
-        { id: 'alertChannels', title: 'Canaux d’alerte', subtitle: channels.includes('sms') ? 'Push + SMS' : 'Push uniquement', icon: 'notifications-outline', iconBg: colors.warning, onPress: () => setAlertChannelsVisible(true) },
+        ...(smsAvailable
+          ? [{ id: 'alertChannels', title: 'Canaux d’alerte', subtitle: channels.includes('sms') ? (channels.includes('push') ? 'Push + SMS' : 'SMS') : 'Push uniquement', icon: 'notifications-outline', iconBg: colors.warning, onPress: () => setAlertChannelsVisible(true) }]
+          : []),
         { id: 'alertMargin', title: 'Timing des alertes', subtitle: `${marginMinutes} min avant le tour`, icon: 'time-outline', iconBg: colors.primary, onPress: () => setAlertTimingVisible(true) },
         { id: 'transportMode', title: 'Mode de transport', subtitle: TRANSPORT_MODE_OPTIONS.find(o => o.value === preferredTransportMode)?.label || 'Voiture', icon: 'car-outline', iconBg: colors.secondary, onPress: () => setTransportModeVisible(true) },
         { id: 'safetyAlert', title: 'Alerte de sécurité', subtitle: enableSafetyAlert ? '2e alerte 2 min avant' : 'Désactivé', icon: 'shield-checkmark-outline', iconBg: colors.success, onPress: () => {}, toggle: true, toggleValue: enableSafetyAlert, onToggle: setEnableSafetyAlert },

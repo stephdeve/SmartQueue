@@ -115,14 +115,14 @@ class AlertService
 
         $message = "Votre tour approche ! Position: {$ticket->position}, temps de trajet estimé: {$travelTime} min.";
 
-        // Send via push notification if enabled
-        if ($preferences->hasPushChannel()) {
-            $this->sendPushNotification($user, $message, $ticket->id);
-        }
+        // SMS si choisis et disponibles ; sinon une préférence SMS bascule sur le
+        // push (qui enregistre aussi la notification in-app).
+        $smsQueued = $preferences->hasSmsChannel()
+            && $preferences->phone_number
+            && $this->sendSms($preferences->phone_number, $message);
 
-        // Send via SMS if enabled
-        if ($preferences->hasSmsChannel() && $preferences->phone_number) {
-            $this->sendSms($preferences->phone_number, $message);
+        if ($preferences->hasPushChannel() || ($preferences->hasSmsChannel() && !$smsQueued)) {
+            $this->sendPushNotification($user, $message, $ticket->id);
         }
     }
 
@@ -147,15 +147,15 @@ class AlertService
     }
 
     /**
-     * Send SMS.
+     * Send SMS. Renvoie false si les SMS sont indisponibles (SMS_ENABLED=false).
      */
-    protected function sendSms(string $phoneNumber, string $message): void
+    protected function sendSms(string $phoneNumber, string $message): bool
     {
-        dispatch(new \App\Jobs\SendSmsNotification(
+        return \App\Jobs\SendSmsNotification::dispatchIfAvailable(
             $phoneNumber,
             $message,
             ['type' => 'eta_alert']
-        ));
+        );
     }
 
     /**
@@ -183,13 +183,13 @@ class AlertService
             ]
         ));
 
-        // Send SMS if phone available
+        // SMS en plus du push, s'ils sont disponibles
         if (!empty($user->phone)) {
-            dispatch(new \App\Jobs\SendSmsNotification(
+            \App\Jobs\SendSmsNotification::dispatchIfAvailable(
                 $user->phone,
                 $message,
-                ['ticket_id' => $ticket->id]
-            ));
+                ['ticket_id' => $ticket->id, 'type' => 'recall']
+            );
         }
 
         Log::info('Recall notification sent', [
