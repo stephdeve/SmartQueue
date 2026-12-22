@@ -10,6 +10,10 @@ use App\Listeners\NotifyTicketLifecycle;
 use App\Support\RowLevelSecurity;
 use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Symfony\Component\Mailer\Bridge\Brevo\Transport\BrevoTransportFactory;
+use Symfony\Component\Mailer\Transport\Dsn;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
@@ -64,6 +68,16 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(TicketDeferred::class,    [NotifyTicketLifecycle::class, 'handleDeferred']);
         Event::listen(TicketActivated::class,   [NotifyTicketLifecycle::class, 'handleActivated']);
         Event::listen(TicketExpiredAuto::class, [NotifyTicketLifecycle::class, 'handleExpired']);
+
+        // E-mails par l'API HTTPS de Brevo : le plan gratuit de Render bloque les ports
+        // SMTP (25, 465, 587). Laravel 13 lie cette fermeture au MailManager : passer
+        // par app() et non $this->app.
+        Mail::extend('brevo', function (array $config) {
+            $client = app()->bound(HttpClientInterface::class) ? app(HttpClientInterface::class) : null;
+
+            return (new BrevoTransportFactory(null, $client))
+                ->create(new Dsn('brevo+api', 'default', (string) ($config['key'] ?? '')));
+        });
 
         // Supabase : chaque nouvelle table reste invisible de l'API REST publique
         Event::listen(MigrationsEnded::class, function () {

@@ -1,0 +1,138 @@
+# Blueprint Render — API SmartQ (https://render.com/docs/blueprint-spec)
+#
+# Un seul service web gratuit (750 h/mois couvrent un service allumé en continu) :
+# Apache + Laravel, worker de file, planificateur et WebSocket (Reverb) dans le
+# même conteneur (backend/docker/start.sh). Anti-veille : UptimeRobot sur /up
+# toutes les 5 minutes (voir docs/MISE-EN-PRODUCTION.md).
+#
+# Valeurs `sync: false` : secrets à saisir dans le tableau de bord Render, jamais
+# dans Git. Render les demande à la création du Blueprint.
+services:
+  - type: web
+    name: smartq-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    buildFilter:
+      paths:
+        - backend/**
+    healthCheckPath: /up
+    envVars:
+      # ── Application ──────────────────────────────────────────────────────
+      - key: APP_NAME
+        value: SmartQ
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY            # php artisan key:generate --show
+        sync: false
+      - key: APP_URL            # https://smartq-api.onrender.com (URL du service)
+        sync: false
+      - key: FRONTEND_URL       # URL du web (liens « mot de passe oublié »)
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS   # URL(s) du web, séparées par des virgules ; jamais *
+        sync: false
+      - key: APP_TIMEZONE
+        value: Africa/Porto-Novo
+      - key: APP_LOCALE
+        value: fr
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: info
+
+      # ── Base de données : Supabase (Session pooler, IPv4) ────────────────
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL             # Supabase > Connect > Session pooler
+        sync: false
+      - key: DB_SSLMODE
+        value: require
+      - key: DB_ENABLE_RLS
+        value: "true"
+
+      # ── File, cache, sessions (en base : rien sur le disque éphémère) ────
+      - key: QUEUE_CONNECTION   # jamais sync : les délais s'exécuteraient tout de suite
+        value: database
+      - key: CACHE_STORE
+        value: database
+      - key: SESSION_DRIVER     # l'API utilise des jetons Bearer, pas de session
+        value: cookie
+      - key: RUN_MIGRATIONS
+        value: "true"
+      - key: RUN_QUEUE_WORKER
+        value: "true"
+      - key: RUN_SCHEDULER
+        value: "true"
+
+      # ── Temps réel : Reverb dans le conteneur, exposé sur wss://<hôte>/app ─
+      - key: RUN_REVERB
+        value: "true"
+      - key: BROADCAST_CONNECTION
+        value: reverb
+      - key: REVERB_APP_ID
+        sync: false
+      - key: REVERB_APP_KEY     # même valeur côté web (VITE_REVERB_APP_KEY) et mobile
+        sync: false
+      - key: REVERB_APP_SECRET
+        sync: false
+      - key: REVERB_HOST        # Laravel → Reverb, en local dans le conteneur
+        value: 127.0.0.1
+      - key: REVERB_PORT
+        value: "8081"
+      - key: REVERB_SCHEME
+        value: http
+      - key: REVERB_SERVER_PORT
+        value: "8081"
+
+      # ── Fichiers : Supabase Storage (S3) ──────────────────────────────────
+      - key: FILESYSTEM_DISK
+        value: s3
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: AWS_DEFAULT_REGION
+        value: eu-central-1
+      - key: AWS_BUCKET         # bucket public (sons d'alerte)
+        value: smartq-public
+      - key: AWS_PRIVATE_BUCKET # bucket privé (exports)
+        value: smartq-private
+      - key: AWS_ENDPOINT       # https://<ref>.storage.supabase.co/storage/v1/s3
+        sync: false
+      - key: AWS_URL            # https://<ref>.supabase.co/storage/v1/object/public/smartq-public
+        sync: false
+      - key: AWS_USE_PATH_STYLE_ENDPOINT
+        value: "true"
+
+      # ── E-mails : API HTTPS de Brevo (SMTP bloqué sur le plan gratuit) ───
+      - key: MAIL_MAILER
+        value: brevo
+      - key: BREVO_API_KEY
+        sync: false
+      - key: MAIL_FROM_ADDRESS  # expéditeur vérifié dans Brevo
+        sync: false
+      - key: MAIL_FROM_NAME
+        value: SmartQ
+
+      # ── Connexion Google / Apple, notifications push ─────────────────────
+      - key: GOOGLE_CLIENT_IDS  # client IDs OAuth web, Android, iOS (virgules)
+        sync: false
+      - key: APPLE_CLIENT_IDS   # bundle identifier iOS (audience des jetons Apple)
+        sync: false
+      - key: APPLE_TEAM_ID
+        sync: false
+      - key: APPLE_KEY_ID
+        sync: false
+      - key: APPLE_PRIVATE_KEY  # contenu de la clé .p8 « Sign in with Apple »
+        sync: false
+      - key: FIREBASE_SERVICE_ACCOUNT_JSON   # JSON du compte de service (FCM HTTP v1)
+        sync: false
+
+      # ── SMS : désactivés (pas de budget Twilio) ──────────────────────────
+      - key: SMS_ENABLED
+        value: "false"

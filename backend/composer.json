@@ -21,6 +21,8 @@
         "predis/predis": "^3.2",
         "pusher/pusher-php-server": "^7.2",
         "simplesoftwareio/simple-qrcode": "^4.2",
+        "symfony/brevo-mailer": "^7.4",
+        "symfony/http-client": "^7.4",
         "twilio/sdk": "^8.8"
     },
     "require-dev": {
