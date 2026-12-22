@@ -10,8 +10,35 @@ use SimpleSoftwareIO\QrCode\Facades\QrCode;
 class QrCodeService
 {
     /**
+     * Schéma des QR codes générés. Les codes déjà imprimés en vqs:// (ancien nom)
+     * restent lus par parseQrContent : leur token n'a pas changé.
+     */
+    public const SCHEME = 'smartq';
+
+    /** Contenu encodé dans le QR code d'un service. */
+    public static function contentFor(string $token): string
+    {
+        return self::SCHEME."://service/{$token}";
+    }
+
+    /**
+     * Image SVG du QR code, en data URI (aucun fichier stocké).
+     */
+    public function renderDataUrl(string $qrContent): string
+    {
+        // SVG : ne nécessite pas imagick et s'affiche dans tous les navigateurs
+        $qrImage = QrCode::format('svg')
+            ->size(512)
+            ->margin(2)
+            ->errorCorrection('H') // Haute tolérance aux erreurs
+            ->generate($qrContent);
+
+        return 'data:image/svg+xml;base64,'.base64_encode((string) $qrImage);
+    }
+
+    /**
      * Génère un QR code permanent pour un service.
-     * Le QR code encode l'URL: vqs://service/{service_uuid}
+     * Le QR code encode l'URL: smartq://service/{service_uuid}
      * 
      * @param Service $service
      * @return array{token: string, url: string, generated_at: \Illuminate\Support\Carbon}
@@ -21,20 +48,11 @@ class QrCodeService
         // Générer un nouveau token UUID (invalide l'ancien si existe)
         $token = (string) Str::uuid();
         
-        // Construire l'URL du QR code: vqs://service/{uuid}
-        $qrContent = "vqs://service/{$token}";
-        
-        // Générer l'image QR code en SVG (ne nécessite pas imagick)
-        // SVG est supporté nativement par tous les navigateurs
-        $qrImage = QrCode::format('svg')
-            ->size(512)
-            ->margin(2)
-            ->errorCorrection('H') // Haute tolérance aux erreurs
-            ->generate($qrContent);
-        
-        // Convertir en data URI pour éviter les problèmes de storage
-        $base64Svg = base64_encode($qrImage);
-        $dataUrl = "data:image/svg+xml;base64,{$base64Svg}";
+        // Construire l'URL du QR code: smartq://service/{uuid}
+        $qrContent = self::contentFor($token);
+
+        // Data URI : pas de fichier à stocker
+        $dataUrl = $this->renderDataUrl($qrContent);
         
         $generatedAt = now();
         
@@ -69,27 +87,29 @@ class QrCodeService
             'token' => $service->qr_code_token,
             'url' => $service->qr_code_url,
             'generated_at' => $service->qr_generated_at,
-            'content' => "vqs://service/{$service->qr_code_token}",
+            'content' => self::contentFor($service->qr_code_token),
             'service_name' => $service->name,
             'establishment_name' => $service->establishment?->name,
         ];
     }
     
     /**
-     * Parse une URL de QR code VQS pour extraire le token du service.
-     * Format attendu: vqs://service/{uuid}
-     * 
+     * Extrait le token du service d'un QR code.
+     * Formats lus : smartq://service/{uuid}, vqs://service/{uuid} (codes imprimés
+     * avant le changement de nom) et https://{hôte}/s/{uuid}.
+     *
      * @param string $qrContent
      * @return string|null UUID du service
      */
     public function parseQrContent(string $qrContent): ?string
     {
-        // Parser l'URL vqs://service/{uuid}
-        if (preg_match('/^vqs:\/\/service\/([a-f0-9-]{36})$/i', $qrContent, $matches)) {
+        $qrContent = trim($qrContent);
+
+        if (preg_match('/^(?:smartq|vqs):\/\/service\/([a-f0-9-]{36})$/i', $qrContent, $matches)) {
             return $matches[1];
         }
-        
-        // Support aussi le format web: https://app.vqs.com/s/{uuid}
+
+        // Format web : https://{hôte}/s/{uuid}
         if (preg_match('/^https?:\/\/[^\/]+\/s\/([a-f0-9-]{36})$/i', $qrContent, $matches)) {
             return $matches[1];
         }

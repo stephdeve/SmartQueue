@@ -392,7 +392,7 @@ export default function Services() {
         20,
         infoY + 8,
       );
-      doc.text(`Code: vqs://service/${service.qr_code_token}`, 20, infoY + 16);
+      doc.text(`Code: smartq://service/${service.qr_code_token}`, 20, infoY + 16);
       if (service.qr_generated_at) {
         doc.text(
           `Généré le: ${new Date(service.qr_generated_at).toLocaleDateString("fr-FR")}`,
@@ -1544,7 +1544,7 @@ export default function Services() {
                 </button>
               </div>
               <p className="text-xs text-muted-foreground text-center mt-4">
-                Ce QR code est permanent. Il encode: vqs://service/
+                Ce QR code est permanent. Il encode: smartq://service/
                 {qrService.qr_code_token?.substring(0, 8)}...
               </p>
             </>

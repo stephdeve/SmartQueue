@@ -85,7 +85,7 @@ class ServiceQrCodeController extends Controller
      * Endpoint public (authentification requise pour créer le ticket).
      * 
      * POST /api/qr-scan
-     * Body: { "qr_content": "vqs://service/{uuid}" }
+     * Body: { "qr_content": "smartq://service/{uuid}" } (vqs:// encore accepté)
      */
     public function scan(Request $request): JsonResponse
     {

@@ -43,17 +43,18 @@ export default function ScanScreen() {
       try {
         const { data } = result;
 
-        // Parse QR code data - supported formats:
-        // 1. vqs://service/{uuid} - Service QR code (new VQS format)
-        // 2. smartqueue://establishment/{id} - Legacy establishment QR
-        // 3. Just a number - Legacy establishment ID
+        // Formats lus :
+        // 1. smartq://service/{uuid} - QR code de service (vqs:// : codes imprimés
+        //    avant le renommage, même token)
+        // 2. smartqueue://establishment/{id} - ancien QR d'établissement
+        // 3. Un nombre seul - ancien identifiant d'établissement
 
         let serviceToken: string | null = null;
         let establishmentId: string | null = null;
 
-        // New VQS service QR code format
-        if (data.startsWith("vqs://service/")) {
-          serviceToken = data.replace("vqs://service/", "");
+        const serviceMatch = /^(?:smartq|vqs):\/\/service\/([0-9a-f-]{36})$/i.exec(data.trim());
+        if (serviceMatch) {
+          serviceToken = serviceMatch[1];
         } else if (data.startsWith("https://") && data.includes("/s/")) {
           // Web URL format: https://app.vqs.com/s/{uuid}
           const parts = data.split("/s/");
