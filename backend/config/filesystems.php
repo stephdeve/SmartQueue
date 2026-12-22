@@ -17,6 +17,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Médias publics (sons d'alerte des services)
+    |--------------------------------------------------------------------------
+    |
+    | Disque des fichiers servis publiquement. Avec FILESYSTEM_DISK=s3 (Supabase
+    | Storage en production), les fichiers vont dans le bucket public : le disque
+    | de Render est éphémère et serait vidé à chaque déploiement.
+    |
+    */
+
+    'media_disk' => env('MEDIA_DISK', env('FILESYSTEM_DISK') === 's3' ? 's3' : 'public'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Filesystem Disks
     |--------------------------------------------------------------------------
     |
@@ -54,6 +67,21 @@ return [
             'region' => env('AWS_DEFAULT_REGION'),
             'bucket' => env('AWS_BUCKET'),
             'url' => env('AWS_URL'),
+            'endpoint' => env('AWS_ENDPOINT'),
+            'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
+            'throw' => false,
+            'report' => false,
+        ],
+
+        // Bucket privé (exports) : fichiers accessibles uniquement par liens temporaires
+        // (Storage::disk('s3_private')->temporaryUrl(...)). Les exports CSV actuels sont
+        // envoyés en flux et n'y écrivent rien.
+        's3_private' => [
+            'driver' => 's3',
+            'key' => env('AWS_ACCESS_KEY_ID'),
+            'secret' => env('AWS_SECRET_ACCESS_KEY'),
+            'region' => env('AWS_DEFAULT_REGION'),
+            'bucket' => env('AWS_PRIVATE_BUCKET'),
             'endpoint' => env('AWS_ENDPOINT'),
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
             'throw' => false,

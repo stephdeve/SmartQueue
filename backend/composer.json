@@ -17,6 +17,7 @@
         "laravel/reverb": "^1.15",
         "laravel/sanctum": "^4.4",
         "laravel/tinker": "^3.0",
+        "league/flysystem-aws-s3-v3": "^3.0",
         "predis/predis": "^3.2",
         "pusher/pusher-php-server": "^7.2",
         "simplesoftwareio/simple-qrcode": "^4.2",

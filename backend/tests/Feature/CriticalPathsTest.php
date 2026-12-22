@@ -273,6 +273,29 @@ class CriticalPathsTest extends TestCase
 
         $this->assertNotEmpty($this->service->fresh()->sound_settings['sound_uri'] ?? null);
         $this->assertCount(1, Storage::disk('public')->allFiles('services/sounds'));
+
+        // Remplacer puis supprimer le son ne laisse aucun fichier orphelin
+        $this->postJson($url, ['sound' => UploadedFile::fake()->create('autre.mp3', 100, 'audio/mpeg')])->assertOk();
+        $this->assertCount(1, Storage::disk('public')->allFiles('services/sounds'));
+
+        $this->deleteJson("/api/admin/services/{$this->service->id}/sound")->assertOk();
+        $this->assertCount(0, Storage::disk('public')->allFiles('services/sounds'));
+        $this->assertNull($this->service->fresh()->sound_settings['sound_uri']);
+    }
+
+    public function test_sounds_go_to_object_storage_when_s3_is_configured(): void
+    {
+        config(['filesystems.media_disk' => 's3']);
+        Storage::fake('s3');
+        Storage::fake('public');
+        Sanctum::actingAs($this->user('admin', $this->establishment));
+
+        $this->postJson("/api/admin/services/{$this->service->id}/sound/upload", [
+            'sound' => UploadedFile::fake()->create('alerte.mp3', 100, 'audio/mpeg'),
+        ])->assertOk();
+
+        $this->assertCount(1, Storage::disk('s3')->allFiles('services/sounds'));
+        $this->assertCount(0, Storage::disk('public')->allFiles());
     }
 
     public function test_admin_cannot_upload_a_sound_for_another_establishment(): void

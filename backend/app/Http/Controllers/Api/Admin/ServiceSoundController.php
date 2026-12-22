@@ -62,7 +62,9 @@ class ServiceSoundController extends Controller
 
     /**
      * Upload a custom sound file for the service (MP3/WAV/OGG, max 2 MB).
-     * Stores in public disk and saves the URL in sound_settings.sound_uri.
+     * Stocké sur le disque des médias publics (bucket public Supabase en production)
+     * et l'URL est enregistrée dans sound_settings.sound_uri. L'ancien fichier est
+     * supprimé pour ne pas consommer l'espace de stockage gratuit.
      */
     public function uploadSound(Request $request, Service $service): JsonResponse
     {
@@ -72,19 +74,24 @@ class ServiceSoundController extends Controller
             'sound' => 'required|file|mimes:mp3,wav,ogg|max:2048',
         ]);
 
+        $disk = (string) config('filesystems.media_disk', 'public');
         $file = $request->file('sound');
         $path = $file->storeAs(
             'services/sounds',
             // Extension déduite du contenu (mimes validé) plutôt que du nom fourni par le client
             'service_' . $service->id . '_' . Str::random(8) . '.' . ($file->extension() ?: 'mp3'),
-            'public'
+            $disk
         );
 
-        $url = Storage::disk('public')->url($path);
+        if ($path === false) {
+            return response()->json(['message' => "Le fichier n'a pas pu être enregistré. Réessayez."], 503);
+        }
 
         $current = $service->sound_settings ?? [];
+        $this->deleteStoredSound($current['sound_uri'] ?? null);
+
         $service->update([
-            'sound_settings' => array_merge(self::DEFAULTS, $current, ['sound_uri' => $url]),
+            'sound_settings' => array_merge(self::DEFAULTS, $current, ['sound_uri' => Storage::disk($disk)->url($path)]),
         ]);
 
         return response()->json([
@@ -100,6 +107,8 @@ class ServiceSoundController extends Controller
         $this->assertScoped($request, $service);
 
         $current = $service->sound_settings ?? [];
+        $this->deleteStoredSound($current['sound_uri'] ?? null);
+
         $service->update([
             'sound_settings' => array_merge(self::DEFAULTS, $current, ['sound_uri' => null]),
         ]);
@@ -107,6 +116,28 @@ class ServiceSoundController extends Controller
         return response()->json([
             'data' => $this->resolved($service->fresh()),
         ]);
+    }
+
+    /**
+     * Supprime un son précédemment envoyé, s'il est hébergé sur le disque des médias.
+     * Une URL externe (saisie à la main) ou un son intégré n'est jamais touché.
+     */
+    private function deleteStoredSound(?string $url): void
+    {
+        if (!$url) {
+            return;
+        }
+
+        $storage = Storage::disk((string) config('filesystems.media_disk', 'public'));
+        $base = $storage->url('');
+        if (!str_starts_with($url, $base)) {
+            return;
+        }
+
+        $path = ltrim(substr($url, strlen($base)), '/');
+        if (str_starts_with($path, 'services/sounds/')) {
+            $storage->delete($path);
+        }
     }
 
     /** Les routes {service} ne passent pas par le scope établissement du middleware. */
