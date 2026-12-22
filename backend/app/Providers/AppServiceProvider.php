@@ -9,6 +9,7 @@ use App\Events\TicketLifecycle\TicketExpiredAuto;
 use App\Listeners\NotifyTicketLifecycle;
 use App\Support\RowLevelSecurity;
 use Illuminate\Database\Events\MigrationsEnded;
+use Illuminate\Database\Events\NoPendingMigrations;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Symfony\Component\Mailer\Bridge\Brevo\Transport\BrevoTransportFactory;
@@ -79,8 +80,10 @@ class AppServiceProvider extends ServiceProvider
                 ->create(new Dsn('brevo+api', 'default', (string) ($config['key'] ?? '')));
         });
 
-        // Supabase : chaque nouvelle table reste invisible de l'API REST publique
-        Event::listen(MigrationsEnded::class, function () {
+        // Supabase : chaque table reste invisible de l'API REST publique. Vérifié à
+        // chaque `migrate` (donc à chaque démarrage du conteneur), même sans migration
+        // en attente : couvre une base restaurée depuis une sauvegarde.
+        Event::listen([MigrationsEnded::class, NoPendingMigrations::class], function () {
             RowLevelSecurity::enableOnAllTables(DB::connection());
         });
     }

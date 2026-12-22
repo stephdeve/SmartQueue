@@ -41,6 +41,21 @@ class SupabaseReadinessTest extends TestCase
         $this->assertSame([], $unprotected, 'Tables encore lisibles par l\'API REST de Supabase');
     }
 
+    public function test_a_restored_table_gets_row_level_security_on_the_next_migrate(): void
+    {
+        if (DB::getDriverName() !== 'pgsql') {
+            $this->markTestSkipped('Row Level Security : PostgreSQL uniquement.');
+        }
+
+        // Table restaurée depuis une sauvegarde, sans RLS, et aucune migration en attente
+        DB::statement('CREATE TABLE restored_from_backup (id bigint)');
+        $this->artisan('migrate', ['--force' => true])->assertSuccessful();
+
+        $this->assertTrue((bool) DB::selectOne(
+            "SELECT relrowsecurity FROM pg_class WHERE relname = 'restored_from_backup'"
+        )->relrowsecurity);
+    }
+
     public function test_agent_queue_search_ignores_case(): void
     {
         Bus::fake();

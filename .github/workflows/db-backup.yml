@@ -1,0 +1,57 @@
+# Sauvegarde quotidienne de la base Supabase : pg_dump du schéma public, chiffré
+# (AES-256, phrase secrète) et conservé 30 jours comme artefact GitHub Actions,
+# hors du dépôt Git. Restauration : scripts/db-restore.sh.
+#
+# Secrets du dépôt (Settings > Secrets and variables > Actions) :
+#   SUPABASE_DB_URL    URL du Session pooler (la même que DB_URL sur Render)
+#   BACKUP_PASSPHRASE  phrase secrète d'au moins 32 caractères, gardée hors ligne
+#
+# GitHub suspend les workflows planifiés d'un dépôt public sans activité depuis
+# 60 jours : vérifier l'onglet Actions une fois par mois.
+name: Sauvegarde base Supabase
+
+on:
+  schedule:
+    - cron: "30 2 * * *" # 02:30 UTC (03:30 au Bénin)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Vérifier la configuration
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then echo "::error::secret SUPABASE_DB_URL absent"; exit 1; fi
+          if [ "${#BACKUP_PASSPHRASE}" -lt 32 ]; then echo "::error::BACKUP_PASSPHRASE doit faire au moins 32 caractères"; exit 1; fi
+
+      - name: Dump chiffré
+        run: |
+          umask 077
+          file="smartq-$(date -u +%Y%m%d-%H%M).dump.gpg"
+          trap 'rm -f "$file"' ERR
+          docker run --rm -e PGURL="$SUPABASE_DB_URL" postgres:17-alpine \
+            sh -c 'pg_dump "$PGURL" --schema=public --format=custom --no-owner --no-privileges' \
+            | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 3 \
+                  --symmetric --cipher-algo AES256 --output "$file" 3<<<"$BACKUP_PASSPHRASE"
+          test -s "$file"
+          echo "BACKUP_FILE=$file" >> "$GITHUB_ENV"
+          ls -l "$file"
+
+      - name: Conserver la sauvegarde (30 jours)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.BACKUP_FILE }}
+          path: ${{ env.BACKUP_FILE }}
+          retention-days: 30
+          if-no-files-found: error
