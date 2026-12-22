@@ -1,7 +1,6 @@
 /* global __dirname */
 const fs = require('fs');
 const path = require('path');
-const appJson = require('./app.json');
 
 // Chemin du fichier Firebase Android (google-services.json).
 // Requis pour que FCM s'initialise dans le build natif : sans lui,
@@ -20,14 +19,15 @@ const hasIosFirebase = fs.existsSync(
   path.resolve(__dirname, iosGoogleServices),
 );
 
-module.exports = {
-  ...appJson.expo,
+// `config` contient la section "expo" d'app.json.
+module.exports = ({ config }) => ({
+  ...config,
   ios: {
-    ...appJson.expo.ios,
+    ...config.ios,
     ...(hasIosFirebase ? { googleServicesFile: iosGoogleServices } : {}),
   },
   android: {
-    ...appJson.expo.android,
+    ...config.android,
     // N'ajoute la clé que si le fichier existe, pour ne pas casser les builds
     // (prebuild / EAS) quand google-services.json n'est pas encore fourni.
     ...(hasAndroidFirebase ? { googleServicesFile: androidGoogleServices } : {}),
@@ -37,4 +37,4 @@ module.exports = {
       },
     },
   },
-};
+});
