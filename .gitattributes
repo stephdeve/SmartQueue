@@ -1,0 +1,2 @@
+# Scripts shell : toujours en LF (sinon « /bin/sh^M » dans le conteneur)
+*.sh text eol=lf

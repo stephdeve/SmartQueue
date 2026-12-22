@@ -18,6 +18,11 @@ return Application::configure(basePath: dirname(__DIR__))
         \App\Providers\AuthServiceProvider::class,
     ])
     ->withMiddleware(function (Middleware $middleware): void {
+        // Render termine le TLS devant le conteneur : faire confiance aux en-têtes
+        // X-Forwarded-* pour générer des URL en https et lire la vraie IP du client
+        // (limitation de débit par IP).
+        $middleware->trustProxies(at: '*');
+
         // CORS — doit être en tête de pile pour répondre aux OPTIONS preflight
         $middleware->prepend(\Illuminate\Http\Middleware\HandleCors::class);
 

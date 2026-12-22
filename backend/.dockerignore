@@ -1,6 +1,18 @@
+# Jamais dans l'image : secrets, dépendances locales, caches et données locales
+.env
+.env.*
+!.env.example
+.git
+.github
 node_modules
 vendor
 storage
-.git
-.env
+bootstrap/cache/*.php
+public/storage
+public/hot
+tests
+phpunit.xml
+.phpunit.result.cache
+.phpunit.cache
 docker-compose.yml
+Procfile

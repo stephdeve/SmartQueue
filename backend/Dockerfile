@@ -1,93 +1,42 @@
-FROM php:8.4-fpm
+# SmartQ — API Laravel 13 pour Render (plan gratuit, un seul service web).
+# Apache + mod_php, Reverb (WebSocket), queue:work et schedule:work dans le même
+# conteneur : voir docker/start.sh.
+FROM php:8.4-apache
 
-# ─── 1. install-php-extensions (COPY --from, plus fiable que ADD URL) ─────────
-# Copie depuis l'image officielle plutôt que de télécharger via HTTPS.
-# Évite les problèmes de réseau, BuildKit, permissions et fichiers corrompus.
-COPY --from=mlocati/php-extension-installer:latest \
-    /usr/bin/install-php-extensions \
-    /usr/local/bin/
+# ─── Extensions PHP ───────────────────────────────────────────────────────────
+# pdo_pgsql : Supabase · gd : QR codes · pcntl : signaux de queue:work / Reverb
+COPY --from=mlocati/php-extension-installer:latest /usr/bin/install-php-extensions /usr/local/bin/
+RUN install-php-extensions pdo_pgsql gd intl zip bcmath pcntl opcache
 
-# ─── 2. Outils système ────────────────────────────────────────────────────────
-# On installe uniquement git/unzip/nginx/supervisor.
-# install-php-extensions gère lui-même toutes les libs C nécessaires (libpng,
-# libjpeg, libpq, libicu, etc.) selon la version Debian de l'image.
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    git \
-    unzip \
-    nginx \
-    supervisor \
-    && rm -rf /var/lib/apt/lists/*
+# ─── Apache ───────────────────────────────────────────────────────────────────
+RUN a2enmod rewrite headers proxy proxy_http proxy_wstunnel \
+    && a2dissite 000-default \
+    && sed -ri 's/^Listen .*/Listen ${PORT}/' /etc/apache2/ports.conf \
+    && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 
-# ─── 3. Extensions PHP (hors redis) ─────────────────────────────────────────
-RUN install-php-extensions \
-    pdo_mysql \
-    pdo_pgsql \
-    mbstring \
-    zip \
-    exif \
-    pcntl \
-    bcmath \
-    intl \
-    gd
-
-# ─── 4. Redis — installé depuis GitHub pour éviter pecl.php.net (souvent down) ─
-# pecl.php.net retourne des 502/503 de façon intermittente en CI.
-# GitHub releases est beaucoup plus fiable.
-RUN curl -fsSL https://github.com/phpredis/phpredis/archive/refs/tags/6.1.0.tar.gz \
-        | tar xz -C /tmp \
-    && cd /tmp/phpredis-6.1.0 \
-    && phpize \
-    && ./configure \
-    && make -j"$(nproc)" \
-    && make install \
-    && docker-php-ext-enable redis \
-    && rm -rf /tmp/phpredis-6.1.0
-
-# ─── 5. Composer ──────────────────────────────────────────────────────────────
-COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
-
+# ─── Dépendances Composer (couche mise en cache) ──────────────────────────────
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 WORKDIR /var/www/html
-
-# ─── 6. Dépendances Composer (layer mis en cache) ─────────────────────────────
 COPY composer.json composer.lock ./
-RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist
+RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction --no-progress
 
-# ─── 7. Code applicatif ───────────────────────────────────────────────────────
-COPY --chown=www-data:www-data . .
+# ─── Configuration Apache / PHP ───────────────────────────────────────────────
+COPY docker/apache/smartq.conf /etc/apache2/sites-available/smartq.conf
+COPY docker/apache/mpm.conf /etc/apache2/conf-available/smartq-mpm.conf
+COPY docker/php/smartq.ini $PHP_INI_DIR/conf.d/zz-smartq.ini
+RUN a2ensite smartq && a2enconf smartq-mpm
 
-RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views bootstrap/cache \
+# ─── Code applicatif ──────────────────────────────────────────────────────────
+COPY . .
+RUN composer dump-autoload --optimize --no-dev --no-interaction \
+    && mkdir -p storage/logs storage/app/public storage/framework/cache/data \
+                storage/framework/sessions storage/framework/views bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache \
-    && chmod -R ug+rwX storage bootstrap/cache \
-    && composer dump-autoload --optimize
+    && chmod +x docker/start.sh
 
-# ─── 8. Nginx ─────────────────────────────────────────────────────────────────
-RUN rm -f /etc/nginx/sites-enabled/default
+# Render fournit PORT (10000 par défaut) ; Reverb reste en local
+ENV PORT=10000 \
+    REVERB_SERVER_PORT=8081
+EXPOSE 10000
 
-# ─── 9. Supervisor ────────────────────────────────────────────────────────────
-RUN printf '%s\n' \
-  '[supervisord]' \
-  'nodaemon=true' \
-  'user=root' \
-  '' \
-  '[program:php-fpm]' \
-  'command=php-fpm -F' \
-  'autorestart=true' \
-  'stdout_logfile=/dev/stdout' \
-  'stdout_logfile_maxbytes=0' \
-  'stderr_logfile=/dev/stderr' \
-  'stderr_logfile_maxbytes=0' \
-  '' \
-  '[program:nginx]' \
-  'command=nginx -g "daemon off;"' \
-  'autorestart=true' \
-  'stdout_logfile=/dev/stdout' \
-  'stdout_logfile_maxbytes=0' \
-  'stderr_logfile=/dev/stderr' \
-  'stderr_logfile_maxbytes=0' \
-  > /etc/supervisor/conf.d/supervisord.conf
-
-RUN chmod +x /var/www/html/start.sh
-
-EXPOSE 8080
-
-CMD ["/var/www/html/start.sh"]
+CMD ["/var/www/html/docker/start.sh"]
