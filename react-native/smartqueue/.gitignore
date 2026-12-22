@@ -42,3 +42,8 @@ app-example
 # generated native folders
 /ios
 /android
+
+# Configuration Firebase : fournie aux builds EAS par des variables de type
+# fichier (GOOGLE_SERVICES_JSON, GOOGLE_SERVICES_INFO_PLIST), jamais versionnée.
+google-services.json
+GoogleService-Info.plist
