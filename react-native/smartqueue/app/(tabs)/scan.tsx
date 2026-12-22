@@ -19,6 +19,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTicket } from "../../src/store/ticketStore";
 import { useCustomAlert } from "../../src/hooks/useCustomAlert";
 import axiosClient from "../../src/api/axiosClient";
+import { savePendingScan } from "../../src/utils/pendingScan";
 
 export default function ScanScreen() {
   const insets = useSafeAreaInsets();
@@ -102,7 +103,10 @@ export default function ScanScreen() {
                 "Connexion requise",
                 "Vous devez être connecté pour créer un ticket.",
                 "Se connecter",
-                () => router.push("/login"),
+                // Le ticket sera pris juste après la connexion
+                () => {
+                  savePendingScan(data).finally(() => router.push("/login"));
+                },
                 "Annuler",
               );
               setScanned(false);

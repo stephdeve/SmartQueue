@@ -16,6 +16,7 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useAuth, useAuthStore } from '../../store/authStore';
+import { routeAfterAuth } from '../../utils/pendingScan';
 import { useCustomAlert } from '../../hooks/useCustomAlert';
 import { useGoogleAuth } from '../../hooks/useGoogleAuth';
 import { useThemeColors } from '../../hooks/useThemeColors';
@@ -202,12 +203,9 @@ export const LoginScreen: React.FC = () => {
       showSuccess('✅ Connexion réussie', 'Bienvenue sur SmartQ !');
       
       // Redirection après un court délai
-      setTimeout(() => {
-        if ((user as any)?.role === 'agent' || (user as any)?.role === 'admin') {
-          router.replace('/agent');
-        } else {
-          router.replace('/(tabs)');
-        }
+      // Espace agent, reprise d'un scan en attente, ou accueil
+      setTimeout(async () => {
+        router.replace(await routeAfterAuth((user as any)?.role));
       }, 1000);
       
     } catch (error: any) {
@@ -222,14 +220,10 @@ export const LoginScreen: React.FC = () => {
       if (result.success) {
         showSuccess('✅ Connexion réussie', 'Connexion Google réussie !');
         
-        setTimeout(() => {
+        setTimeout(async () => {
           // useAuth est un hook ; l'état hors rendu se lit sur le store zustand
           const { user } = useAuthStore.getState();
-          if (user?.role === 'agent' || user?.role === 'admin') {
-            router.replace('/agent');
-          } else {
-            router.replace('/(tabs)');
-          }
+          router.replace(await routeAfterAuth(user?.role));
         }, 1000);
         
       } else if (result.error) {

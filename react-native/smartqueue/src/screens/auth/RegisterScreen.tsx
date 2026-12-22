@@ -15,7 +15,8 @@ import {
 } from 'react-native';
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useAuth } from '../../store/authStore';
+import { useAuth, useAuthStore } from '../../store/authStore';
+import { routeAfterAuth } from '../../utils/pendingScan';
 import { useCustomAlert } from '../../hooks/useCustomAlert';
 import { useGoogleAuth } from '../../hooks/useGoogleAuth';
 import { useThemeColors } from '../../hooks/useThemeColors';
@@ -244,8 +245,8 @@ export const RegisterScreen: React.FC = () => {
       showSuccess('🎉 Inscription réussie', 'Votre compte a été créé avec succès !');
       
       // Redirection après un court délai pour que l'utilisateur voie le message
-      setTimeout(() => {
-        router.replace('/(tabs)');
+      setTimeout(async () => {
+        router.replace(await routeAfterAuth('user'));
       }, 1500);
       
     } catch (error: any) {
@@ -267,8 +268,8 @@ export const RegisterScreen: React.FC = () => {
       
       if (result.success) {
         showSuccess('🎉 Succès', 'Inscription Google réussie !');
-        setTimeout(() => {
-          router.replace('/(tabs)');
+        setTimeout(async () => {
+          router.replace(await routeAfterAuth(useAuthStore.getState().user?.role));
         }, 1500);
       } else if (result.error) {
         // Gestion spécifique des erreurs Google
