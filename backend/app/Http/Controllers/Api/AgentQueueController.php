@@ -41,13 +41,14 @@ class AgentQueueController extends Controller
             $query->whereIn('priority', $priorities);
         }
 
-        // Recherche textuelle (numéro, nom client, téléphone)
+        // Recherche textuelle (numéro, nom client, téléphone), insensible à la casse :
+        // whereLike compile en ILIKE sous PostgreSQL (LIKE y est sensible à la casse).
         if ($request->filled('search')) {
-            $search = $request->input('search');
+            $search = '%'.addcslashes((string) $request->input('search'), '%_\\').'%';
             $query->where(function ($q) use ($search) {
-                $q->where('number', 'like', "%{$search}%")
-                  ->orWhere('customer_name', 'like', "%{$search}%")
-                  ->orWhere('customer_phone', 'like', "%{$search}%");
+                $q->whereLike('number', $search)
+                  ->orWhereLike('customer_name', $search)
+                  ->orWhereLike('customer_phone', $search);
             });
         }
 

@@ -7,6 +7,9 @@ use App\Events\TicketLifecycle\TicketCreated;
 use App\Events\TicketLifecycle\TicketDeferred;
 use App\Events\TicketLifecycle\TicketExpiredAuto;
 use App\Listeners\NotifyTicketLifecycle;
+use App\Support\RowLevelSecurity;
+use Illuminate\Database\Events\MigrationsEnded;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
@@ -61,5 +64,10 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(TicketDeferred::class,    [NotifyTicketLifecycle::class, 'handleDeferred']);
         Event::listen(TicketActivated::class,   [NotifyTicketLifecycle::class, 'handleActivated']);
         Event::listen(TicketExpiredAuto::class, [NotifyTicketLifecycle::class, 'handleExpired']);
+
+        // Supabase : chaque nouvelle table reste invisible de l'API REST publique
+        Event::listen(MigrationsEnded::class, function () {
+            RowLevelSecurity::enableOnAllTables(DB::connection());
+        });
     }
 }

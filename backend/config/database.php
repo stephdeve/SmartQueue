@@ -95,7 +95,12 @@ return [
             'prefix' => '',
             'prefix_indexes' => true,
             'search_path' => 'public',
-            'sslmode' => 'prefer',
+            // Supabase impose TLS : DB_SSLMODE=require en production
+            'sslmode' => env('DB_SSLMODE', 'prefer'),
+            // Active la Row Level Security (sans règle) sur toutes les tables après
+            // chaque migration : l'API REST de Supabase n'expose alors aucune donnée,
+            // seul Laravel (propriétaire des tables) y accède. Voir EnableRowLevelSecurity.
+            'enable_rls' => (bool) env('DB_ENABLE_RLS', true),
         ],
 
         'sqlsrv' => [
