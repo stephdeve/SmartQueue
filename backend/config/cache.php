@@ -114,4 +114,17 @@ return [
 
     'prefix' => env('CACHE_PREFIX', Str::slug((string) env('APP_NAME', 'laravel')).'-cache-'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Serializable Classes (Laravel 13)
+    |--------------------------------------------------------------------------
+    |
+    | Le cache ne stocke que des valeurs scalaires ou des tableaux (signaux de
+    | vie, santé). Aucune classe n'est donc autorisée à la désérialisation, ce
+    | qui ferme la porte aux attaques par objets PHP injectés dans le cache.
+    |
+    */
+
+    'serializable_classes' => false,
+
 ];

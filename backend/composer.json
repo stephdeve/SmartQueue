@@ -9,28 +9,28 @@
     ],
     "license": "MIT",
     "require": {
-        "php": "^8.2",
+        "php": "^8.3",
         "barryvdh/laravel-dompdf": "^3.1",
         "google/auth": "^1.46",
         "guzzlehttp/guzzle": "^7.10",
-        "laravel/framework": "^12.0",
-        "laravel/reverb": "^1.6",
-        "laravel/sanctum": "^4.2",
-        "laravel/tinker": "^2.10.1",
+        "laravel/framework": "^13.0",
+        "laravel/reverb": "^1.15",
+        "laravel/sanctum": "^4.4",
+        "laravel/tinker": "^3.0",
         "predis/predis": "^3.2",
         "pusher/pusher-php-server": "^7.2",
         "simplesoftwareio/simple-qrcode": "^4.2",
         "twilio/sdk": "^8.8"
     },
     "require-dev": {
-        "darkaonline/l5-swagger": "^9.0",
+        "darkaonline/l5-swagger": "^12.0",
         "fakerphp/faker": "^1.23",
-        "laravel/pail": "^1.2.2",
-        "laravel/pint": "^1.24",
+        "laravel/pail": "^1.2.5",
+        "laravel/pint": "^1.27",
         "laravel/sail": "^1.41",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.6",
-        "phpunit/phpunit": "^11.5.3"
+        "phpunit/phpunit": "^12.5"
     },
     "autoload": {
         "psr-4": {
@@ -92,6 +92,9 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
+        },
+        "platform": {
+            "php": "8.3.0"
         }
     },
     "minimum-stability": "stable",

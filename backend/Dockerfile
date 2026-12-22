@@ -1,4 +1,4 @@
-FROM php:8.2-fpm
+FROM php:8.4-fpm
 
 # ─── 1. install-php-extensions (COPY --from, plus fiable que ADD URL) ─────────
 # Copie depuis l'image officielle plutôt que de télécharger via HTTPS.

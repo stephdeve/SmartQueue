@@ -132,7 +132,10 @@ class CriticalPathsTest extends TestCase
 
         $this->postJson('/api/auth/forgot', ['email' => $user->email])->assertOk();
 
-        Notification::assertSentTo($user, ResetPassword::class);
+        Notification::assertSentTo($user, ResetPassword::class, function (ResetPassword $notification) use ($user) {
+            // Laravel 13 a changé la clé de traduction de l'objet : il doit rester en français
+            return str_starts_with((string) $notification->toMail($user)->subject, 'Réinitialisation');
+        });
     }
 
     // ── Connexion Google ────────────────────────────────────────────────────
