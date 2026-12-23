@@ -236,7 +236,7 @@ export const PersonalInfoScreen: React.FC = () => {
               editable={!isDeleting}
             />
             <Text style={[styles.modalHint, { color: colors.textTertiary }]}>
-              Compte créé avec Google : laissez ce champ vide.
+              Compte créé avec Google ou Apple : laissez ce champ vide.
             </Text>
             <View style={styles.modalActions}>
               <TouchableOpacity

@@ -18,6 +18,8 @@ export default function Profile() {
     phone: '',
     avatar: '',
   });
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleting, setDeleting] = useState(false);
   const [pwData, setPwData] = useState({
     current_password: '',
     password: '',
@@ -87,6 +89,26 @@ export default function Profile() {
 
   const handleLogout = () => {
     dispatch(logout());
+  };
+
+  // Suppression définitive (DELETE /api/me), comme dans l'application mobile.
+  // Comptes Google ou Apple : pas de mot de passe à saisir.
+  const handleDeleteAccount = async () => {
+    if (!window.confirm('Supprimer définitivement votre compte ? Vos tickets en cours seront annulés. Cette action est irréversible.')) {
+      return;
+    }
+    setDeleting(true);
+    try {
+      await api.delete('/api/me', { data: { password: deletePassword || null } });
+      toast.success('Votre compte a été supprimé.');
+      await dispatch(logout());
+      window.location.assign('/');
+    } catch (err: any) {
+      const msg = err?.response?.data?.message || err?.message || 'Impossible de supprimer le compte. Réessayez plus tard.';
+      toast.error(msg);
+    } finally {
+      setDeleting(false);
+    }
   };
 
   if (!isAuthenticated) {
@@ -233,6 +255,34 @@ export default function Profile() {
               </Button>
             </div>
           </div>
+
+          {/* Suppression du compte (usagers uniquement : les comptes agents et
+              administrateurs sont gérés par l'établissement) */}
+          {user?.role === 'user' && (
+            <div className="bg-card rounded-xl shadow-lg border border-destructive/30 p-6">
+              <h2 className="text-xl font-semibold text-destructive mb-2">Supprimer mon compte</h2>
+              <p className="text-sm text-muted-foreground mb-4">
+                Votre compte et vos données personnelles seront supprimés définitivement. Vos tickets en cours
+                seront annulés ; les tickets passés restent dans les statistiques de l'établissement, sans lien
+                avec vous.
+              </p>
+              <div className="flex flex-col md:flex-row gap-3 md:items-end">
+                <div className="flex-1">
+                  <label className="block text-sm font-medium text-foreground mb-2">Mot de passe</label>
+                  <Input
+                    type="password"
+                    value={deletePassword}
+                    onChange={(e) => setDeletePassword(e.target.value)}
+                    placeholder="Compte Google ou Apple : laissez vide"
+                    disabled={deleting}
+                  />
+                </div>
+                <Button variant="destructive" onClick={handleDeleteAccount} disabled={deleting}>
+                  {deleting ? 'Suppression...' : 'Supprimer mon compte'}
+                </Button>
+              </div>
+            </div>
+          )}
 
           {/* Préférences de notification */}
           <div className="bg-card rounded-xl shadow-lg border border-border p-6">
