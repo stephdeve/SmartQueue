@@ -58,7 +58,7 @@ foreach (['service', 'agent', 'counter', 'establishment', 'ticket', 'exception']
 }
 
 // QR Code scan (public endpoint, auth required for ticket creation)
-Route::middleware('auth:sanctum')->post('qr-scan', [ServiceQrCodeController::class, 'scan']);
+Route::middleware(['auth:sanctum', 'throttle:tickets'])->post('qr-scan', [ServiceQrCodeController::class, 'scan']);
 
 // Authentification et gestion des devices
 Route::prefix('auth')->group(function () {
@@ -117,7 +117,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('me', [ProfileController::class, 'destroy']);
 
     // CRUD tickets utilisateur
-    Route::post('tickets', [TicketController::class, 'store']);
+    Route::post('tickets', [TicketController::class, 'store'])->middleware('throttle:tickets');
     Route::get('tickets/me', [TicketController::class, 'active']); // alias mobile
     Route::get('tickets/active', [TicketController::class, 'active']);
     Route::get('tickets/history', [TicketController::class, 'history']);
@@ -214,7 +214,7 @@ Route::middleware('auth:sanctum')->group(function () {
         // Son d'alerte par service
         Route::get('services/{service}/sound', [AdminServiceSoundController::class, 'show']);
         Route::put('services/{service}/sound', [AdminServiceSoundController::class, 'update']);
-        Route::post('services/{service}/sound/upload', [AdminServiceSoundController::class, 'uploadSound']);
+        Route::post('services/{service}/sound/upload', [AdminServiceSoundController::class, 'uploadSound'])->middleware('throttle:uploads');
         Route::delete('services/{service}/sound', [AdminServiceSoundController::class, 'deleteSound']);
 
         // QR Code management for services

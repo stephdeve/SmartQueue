@@ -37,8 +37,25 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Limite générale de toutes les routes /api (bootstrap/app.php : throttleApi).
+        // Large pour un usager connecté : le tableau de bord agent rafraîchit toutes les
+        // 10 s et un ticket appelé interroge toutes les 5 s. Les visiteurs sont comptés
+        // par IP, que des opérateurs mobiles partagent entre de nombreux clients (CGNAT).
         RateLimiter::for('api', function (Request $request) {
-            return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
+            return $request->user()
+                ? Limit::perMinute(300)->by('api-user:'.$request->user()->id)
+                : Limit::perMinute(120)->by('api-ip:'.$request->ip());
+        });
+
+        // Prise de ticket (formulaire et scan QR) : un usager n'en prend qu'un par
+        // service et par jour ; au-delà de quelques essais par minute, c'est un abus.
+        RateLimiter::for('tickets', function (Request $request) {
+            return Limit::perMinute(10)->by('tickets:'.($request->user()?->id ?: $request->ip()));
+        });
+
+        // Envois de fichiers (sons de service)
+        RateLimiter::for('uploads', function (Request $request) {
+            return Limit::perMinute(10)->by('uploads:'.($request->user()?->id ?: $request->ip()));
         });
 
         // Endpoints d'authentification publics : limite par e-mail + IP (anti force brute /

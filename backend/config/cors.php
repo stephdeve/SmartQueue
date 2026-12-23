@@ -20,9 +20,13 @@ return [
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => array_filter(
-        explode(',', env('CORS_ALLOWED_ORIGINS', '*'))
-    ),
+    // En production, sans CORS_ALLOWED_ORIGINS, seul le web (FRONTEND_URL) est
+    // autorisé, jamais '*'. Les apps mobiles n'envoient pas d'en-tête Origin.
+    'allowed_origins' => array_values(array_filter(array_map(
+        fn (string $origin) => rtrim(trim($origin), '/'),
+        explode(',', (string) (env('CORS_ALLOWED_ORIGINS')
+            ?: (env('APP_ENV') === 'production' ? env('FRONTEND_URL', '') : '*')))
+    ))),
 
     'allowed_origins_patterns' => [],
 

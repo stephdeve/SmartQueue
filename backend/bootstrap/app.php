@@ -26,6 +26,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // CORS — doit être en tête de pile pour répondre aux OPTIONS preflight
         $middleware->prepend(\Illuminate\Http\Middleware\HandleCors::class);
 
+        // Limite de débit générale des routes /api (limiteur « api », AppServiceProvider)
+        $middleware->throttleApi();
+
         // Alias du middleware de rôle pour contrôler l'accès par rôle (admin/agent/user)
         $middleware->alias([
             'role' => \App\Http\Middleware\RoleMiddleware::class,

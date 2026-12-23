@@ -244,6 +244,85 @@ class QueueFlowTest extends TestCase
             ->assertJsonPath('data.priority_support', false);
     }
 
+    public function test_every_api_route_carries_the_general_rate_limit(): void
+    {
+        $this->getJson('/api/config')->assertOk()->assertHeader('X-RateLimit-Limit', '120');
+
+        Sanctum::actingAs($this->user());
+        $this->getJson('/api/tickets/active')->assertHeader('X-RateLimit-Limit', '300');
+    }
+
+    public function test_taking_tickets_is_rate_limited_per_user(): void
+    {
+        $user = $this->user();
+        Sanctum::actingAs($user);
+
+        for ($i = 0; $i < 10; $i++) {
+            $status = $this->postJson('/api/tickets', ['service_id' => $this->service->id])->status();
+            $this->assertNotSame(429, $status, "essai {$i}");
+        }
+        $this->postJson('/api/tickets', ['service_id' => $this->service->id])->assertStatus(429);
+        $this->postJson('/api/qr-scan', ['qr_content' => 'x'])->assertStatus(429);
+
+        // Un autre usager n'est pas bloqué
+        Sanctum::actingAs($this->user());
+        $this->postJson('/api/tickets', ['service_id' => $this->service->id])->assertSuccessful();
+        $this->assertSame(2, Ticket::count());
+    }
+
+    public function test_uploads_are_rate_limited(): void
+    {
+        Sanctum::actingAs($this->user('admin', $this->establishment));
+        $url = "/api/admin/services/{$this->service->id}/sound/upload";
+
+        for ($i = 0; $i < 10; $i++) {
+            $this->postJson($url, [])->assertUnprocessable();
+        }
+        $this->postJson($url, [])->assertStatus(429);
+    }
+
+    /** allowed_origins de config/cors.php évalué avec les variables d'environnement données. */
+    private function corsOriginsWith(array $env): array
+    {
+        $saved = [];
+        foreach ($env as $key => $value) {
+            $saved[$key] = [$_SERVER[$key] ?? null, $_ENV[$key] ?? null, getenv($key)];
+            if ($value === null) {
+                unset($_SERVER[$key], $_ENV[$key]);
+                putenv($key);
+            } else {
+                $_SERVER[$key] = $_ENV[$key] = $value;
+                putenv("{$key}={$value}");
+            }
+        }
+
+        try {
+            return (require config_path('cors.php'))['allowed_origins'];
+        } finally {
+            foreach ($saved as $key => [$server, $envValue, $getenv]) {
+                if ($server === null) unset($_SERVER[$key]); else $_SERVER[$key] = $server;
+                if ($envValue === null) unset($_ENV[$key]); else $_ENV[$key] = $envValue;
+                $getenv === false ? putenv($key) : putenv("{$key}={$getenv}");
+            }
+        }
+    }
+
+    public function test_cors_never_allows_every_origin_in_production(): void
+    {
+        $this->assertSame(['https://smartq.vercel.app'], $this->corsOriginsWith([
+            'APP_ENV' => 'production', 'CORS_ALLOWED_ORIGINS' => null, 'FRONTEND_URL' => 'https://smartq.vercel.app/',
+        ]));
+        $this->assertSame(['https://a.example', 'https://b.example'], $this->corsOriginsWith([
+            'APP_ENV' => 'production', 'CORS_ALLOWED_ORIGINS' => 'https://a.example, https://b.example/', 'FRONTEND_URL' => null,
+        ]));
+        $this->assertSame([], $this->corsOriginsWith([
+            'APP_ENV' => 'production', 'CORS_ALLOWED_ORIGINS' => null, 'FRONTEND_URL' => null,
+        ]));
+        $this->assertSame(['*'], $this->corsOriginsWith([
+            'APP_ENV' => 'local', 'CORS_ALLOWED_ORIGINS' => null, 'FRONTEND_URL' => null,
+        ]));
+    }
+
     public function test_login_is_rate_limited_per_account(): void
     {
         $user = $this->user();
