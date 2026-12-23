@@ -465,7 +465,7 @@ export default function Signup() {
                       conditions d'utilisation
                     </a>{" "}
                     et la{" "}
-                    <a href="#" className="text-blue-600 hover:text-blue-500">
+                    <a href="/confidentialite" target="_blank" rel="noreferrer" className="text-blue-600 hover:text-blue-500">
                       politique de confidentialité
                     </a>
                   </label>

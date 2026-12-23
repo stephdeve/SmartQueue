@@ -62,6 +62,8 @@ const PushBroadcast = lazy(() => import("@/pages/dashboard/PushBroadcast"));
 const Profile = lazy(() => import("@/pages/auth/user/Profile"));
 const ForgotPassword = lazy(() => import("@/pages/auth/ForgotPassword"));
 const ResetPassword = lazy(() => import("@/pages/auth/ResetPassword"));
+const PrivacyPolicy = lazy(() => import("@/pages/legal/PrivacyPolicy"));
+const AccountDeletion = lazy(() => import("@/pages/legal/AccountDeletion"));
 const Notifications = lazy(() => import("@/pages/Notifications"));
 
 // Composant de chargement
@@ -237,6 +239,23 @@ function AppRoutes() {
       element: (
         <Suspense fallback={<PageLoaderSample />}>
           <ResetPassword />
+        </Suspense>
+      ),
+    },
+    // Pages publiques déclarées sur le Play Store et l'App Store
+    {
+      path: "/confidentialite",
+      element: (
+        <Suspense fallback={<PageLoaderSample />}>
+          <PrivacyPolicy />
+        </Suspense>
+      ),
+    },
+    {
+      path: "/suppression-compte",
+      element: (
+        <Suspense fallback={<PageLoaderSample />}>
+          <AccountDeletion />
         </Suspense>
       ),
     },

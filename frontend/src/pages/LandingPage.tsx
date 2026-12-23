@@ -588,7 +588,7 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-10 text-[11px] font-bold" style={{ color: t.textMid }}>
           <div className="flex items-center gap-2"><div className="w-5 h-5 rounded-md flex items-center justify-center text-white text-[8px] font-black" style={{ background: t.accent }}>SQ</div><span>© {new Date().getFullYear()} SmartQ</span></div>
           <div className="flex gap-10">
-            <Link to="/login" className="hover:text-blue-500">Connexion</Link><Link to="/signup" className="hover:text-blue-500">Créer un compte</Link><a href="#faq" className="hover:text-blue-500">FAQ</a>
+            <Link to="/login" className="hover:text-blue-500">Connexion</Link><Link to="/signup" className="hover:text-blue-500">Créer un compte</Link><a href="#faq" className="hover:text-blue-500">FAQ</a><Link to="/confidentialite" className="hover:text-blue-500">Confidentialité</Link><Link to="/suppression-compte" className="hover:text-blue-500">Supprimer mon compte</Link>
           </div>
         </div>
       </footer>
