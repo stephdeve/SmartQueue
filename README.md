@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="https://img.shields.io/badge/SmartQueue-Système%20de%20File%20d'Attente%20Intelligent-0D2B55?style=for-the-badge&logoColor=white" alt="SmartQueue"/>
+<img src="https://img.shields.io/badge/SmartQ-Système%20de%20File%20d'Attente%20Intelligent-0D2B55?style=for-the-badge&logoColor=white" alt="SmartQ"/>
 
-# SmartQueue
+# SmartQ
 ### Système Intelligent de Gestion de Files d'Attente en Temps Réel
 
 **Temps Réel · SaaS · Multi-plateforme · Multi-rôles**
@@ -10,19 +10,18 @@
 [![React Native](https://img.shields.io/badge/React%20Native-0.81-61DAFB?style=flat-square&logo=react)](https://reactnative.dev)
 [![Expo](https://img.shields.io/badge/Expo-54.0-000020?style=flat-square&logo=expo)](https://expo.dev)
 [![React](https://img.shields.io/badge/React-18.2-61DAFB?style=flat-square&logo=react)](https://reactjs.org)
-[![Laravel](https://img.shields.io/badge/Laravel-12.x-FF2D20?style=flat-square&logo=laravel)](https://laravel.com)
-[![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?style=flat-square&logo=mysql)](https://mysql.com)
-[![Redis](https://img.shields.io/badge/Redis-7.x-DC382D?style=flat-square&logo=redis)](https://redis.io)
+[![Laravel](https://img.shields.io/badge/Laravel-13.x-FF2D20?style=flat-square&logo=laravel)](https://laravel.com)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Supabase-4169E1?style=flat-square&logo=postgresql)](https://supabase.com)
 [![Reverb](https://img.shields.io/badge/Laravel%20Reverb-WebSocket-FF2D20?style=flat-square&logo=laravel)](https://reverb.laravel.com)
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker)](https://docker.com)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
 [![Version](https://img.shields.io/badge/Version-1.0.0-blue?style=flat-square)]()
-[![Status](https://img.shields.io/badge/Status-Production%20Ready-green?style=flat-square)]()
+[![Status](https://img.shields.io/badge/Status-Bêta%20publique-orange?style=flat-square)]()
 
 ---
 
-> **SmartQueue** digitalise complètement l'expérience d'attente. Les usagers prennent leur ticket à distance,  
+> **SmartQ** (anciennement SmartQueue / VQS) digitalise complètement l'expérience d'attente. Les usagers prennent leur ticket à distance,  
 > suivent leur position en temps réel, et sont notifiés automatiquement — fini les heures perdues dans les salles d'attente.
 
 ---
@@ -52,7 +51,7 @@
 
 ## 🎯 Vue d'ensemble
 
-SmartQueue est une plateforme SaaS complète de gestion de files d'attente virtuelles, conçue pour les établissements recevant du public (hôpitaux, mairies, banques, commerces, etc.).
+SmartQ est une plateforme SaaS complète de gestion de files d'attente virtuelles, conçue pour les établissements recevant du public (hôpitaux, mairies, banques, commerces, etc.).
 
 ### Trois acteurs principaux
 
@@ -67,19 +66,19 @@ SmartQueue est une plateforme SaaS complète de gestion de files d'attente virtu
 
 ## 🏗 Architecture
 
-SmartQueue est architecturé comme un **monorepo** moderne avec trois composantes principales :
+SmartQ est architecturé comme un **monorepo** moderne avec trois composantes principales :
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                        SMARTQUEUE PLATFORM                      │
+│                          SMARTQ PLATFORM                        │
 ├─────────────────────────────────────────────────────────────────┤
 │                                                                 │
 │  ┌─────────────┐    ┌─────────────┐    ┌─────────────────────┐  │
 │  │   MOBILE    │    │    WEB      │    │      API REST       │  │
-│  │ React Native│    │   React 18  │◄──►│    Laravel 12       │  │
+│  │ React Native│    │   React 18  │◄──►│    Laravel 13       │  │
 │  │   (Expo)    │    │   + Vite    │    │   + Sanctum Auth    │  │
 │  │             │    │             │    │                     │  │
-│  │ • Expo SDK  │    │ • Redux     │    │ • MySQL 8           │  │
+│  │ • Expo SDK  │    │ • Redux     │    │ • PostgreSQL        │  │
 │  │ • Push Notif│    │ • Tailwind  │    │ • Redis             │  │
 │  │ • QR Scanner│    │ • Recharts  │    │ • Laravel Reverb    │  │
 │  │ • Maps      │    │ • shadcn/ui │    │ • Queues            │  │
@@ -114,11 +113,14 @@ Les événements diffusés incluent : `TicketCalled`, `TicketUpdated`, `ServiceT
 | **Web Front** | React + Vite | 18.2 / 5.x | Dashboards agent/admin/super_admin |
 | **UI Library** | shadcn/ui + Radix | latest | Composants UI accessibles |
 | **State** | Redux Toolkit + Zustand | 2.x / 5.x | Gestion d'état global |
-| **API** | Laravel + Sanctum | 12.x | Authentification, API REST sécurisée |
-| **WebSocket** | Laravel Reverb | 1.6 | Serveur WebSocket temps réel |
-| **Base de données** | MySQL | 8.0 | Stockage relationnel principal |
-| **Cache/Queue** | Redis | 7.x | Cache, sessions, queues de jobs |
-| **Notifications** | Expo Notifications + Twilio | - | Push mobile et SMS |
+| **API** | Laravel + Sanctum | 13.x (PHP ≥ 8.3) | Authentification, API REST sécurisée |
+| **WebSocket** | Laravel Reverb | 1.15 | Serveur WebSocket temps réel (repli : rafraîchissement périodique) |
+| **Base de données** | PostgreSQL (Supabase) | 17 | Production ; MySQL 8 dans le `docker-compose.yml` local |
+| **Fichiers** | Supabase Storage (API S3) | - | Sons d'alerte, exports |
+| **Cache/Queue** | Base de données (production), Redis (local) | - | Cache, files de jobs |
+| **Notifications** | Firebase Cloud Messaging (HTTP v1) + expo-notifications | - | Push Android et iOS (APNs via Firebase) ; SMS désactivés (`SMS_ENABLED=false`) |
+| **Connexion** | Google Sign-In, Sign in with Apple | - | ID tokens vérifiés par l'API |
+| **Hébergement** | Render (API), Vercel (web), EAS Build (mobile) | - | Voir `docs/MISE-EN-PRODUCTION.md` |
 | **QR Codes** | simple-qrcode | 4.2 | Génération de QR codes dynamiques |
 | **PDF** | laravel-dompdf | 3.1 | Génération de rapports PDF |
 | **Docker** | Docker Compose | 3.8 | Orchestration conteneurs |
@@ -183,7 +185,7 @@ Les événements diffusés incluent : `TicketCalled`, `TicketUpdated`, `ServiceT
 ```
 SmartQueue/
 │
-├── backend/                          # API Laravel 12
+├── backend/                          # API Laravel 13
 │   ├── app/
 │   │   ├── Events/                   # Événements WebSocket
 │   │   ├── Http/Controllers/Api/     # Contrôleurs API
@@ -308,15 +310,19 @@ npm run dev
 ```bash
 cd react-native/smartqueue
 npm install
-npx expo start
+eas build -p android --profile development   # une fois : client de développement (APK)
+npx expo start --dev-client
 ```
 
-→ Scanner le QR code avec l'app Expo Go sur votre téléphone.
+→ L'app utilise des modules natifs (Firebase, Google Sign-In, Apple) : Expo Go ne
+suffit pas, il faut le client de développement (ou `npx expo run:android`).
 
 ---
 ## ⚙ Configuration
 
 ### Variables d'environnement backend (`backend/.env`)
+
+Valeurs du `docker-compose.yml` local. En production : `DB_CONNECTION=pgsql` et `DB_URL` Supabase, liste complète dans `render.yaml` et `backend/.env.example`.
 
 | Variable | Description | Exemple |
 |----------|-------------|---------|
@@ -358,6 +364,9 @@ Documentation complète OpenAPI/Swagger disponible sur `/api/documentation` une 
 | `POST` | `/api/auth/logout` | Déconnexion | Oui |
 | `POST` | `/api/auth/google` | Login OAuth Google | Non |
 | `POST` | `/api/auth/google/register` | Inscription OAuth Google | Non |
+| `POST` | `/api/auth/apple` | Connexion / inscription Sign in with Apple | Non |
+| `DELETE` | `/api/me` | Suppression du compte usager | Oui |
+| `GET` | `/api/config` | Fonctions disponibles (`sms_available`) | Non |
 | `POST` | `/api/auth/devices/register` | Enregistrer device FCM | Oui |
 
 ### 🏢 Établissements & Services
@@ -997,7 +1006,8 @@ analytics_events (
 ### Authentification
 
 - **Laravel Sanctum** : Tokens API stateless
-- **OAuth Google** : Authentification sociale
+- **Google et Apple** : ID tokens vérifiés côté serveur (signature, expiration, audience)
+- **Limites de débit** : connexion, prise de ticket, envois de fichiers, et limite générale de l'API
 - **Middleware rôles** : `role:agent,admin`, `role:super_admin`
 - **Policies** : Vérification des permissions par ressource
 
@@ -1019,56 +1029,18 @@ analytics_events (
 
 ## 🚢 Déploiement
 
-### Production avec Docker
+Production (bêta publique) : API sur **Render** (un service Docker gratuit à
+Francfort, qui fait aussi tourner le worker, le planificateur et Reverb), base
+**PostgreSQL Supabase**, fichiers sur **Supabase Storage**, web sur **Vercel**,
+application construite avec **EAS Build** (APK, AAB, iOS).
 
-```bash
-# Générer la clé APP_KEY
-docker compose exec backend php artisan key:generate
-
-# Mettre à jour .env pour production
-APP_ENV=production
-APP_DEBUG=false
-APP_URL=https://api.smartqueue.example.com
-
-# Migrer la base
-docker compose exec backend php artisan migrate --force
-
-# Optimiser Laravel
-docker compose exec backend php artisan optimize
-docker compose exec backend php artisan config:cache
-docker compose exec backend php artisan route:cache
-```
-
-### Variables essentielles production
-
-```env
-APP_KEY=base64:...          # Générée avec key:generate
-APP_ENV=production
-APP_DEBUG=false
-APP_URL=https://api.domain.com
-
-DB_HOST=...                 # DB production
-DB_PASSWORD=...             # Mot de passe fort
-
-REVERB_HOST=reverb.domain.com
-REVERB_PORT=443
-REVERB_SCHEME=https
-
-# Throttling
-RATE_LIMIT_PER_MINUTE=60
-```
-
-### Checklist déploiement
-
-- [ ] Clé APP_KEY générée et unique
-- [ ] HTTPS activé avec certificats valides
-- [ ] Variables d'environnement configurées
-- [ ] Base de données migrée
-- [ ] Redis configuré et accessible
-- [ ] Rate limiting activé
-- [ ] Logs configurés (stderr pour Docker)
-- [ ] Sauvegardes automatiques configurées
-- [ ] Monitoring en place (healthchecks)
+- Configuration du service : `render.yaml`, `backend/Dockerfile`, `backend/docker/start.sh`
+  (migrations au démarrage, jamais de `migrate:fresh`, `db:wipe` ou de seeders de démonstration).
+- Toutes les étapes manuelles (Supabase, Render, Brevo, Firebase, Google Cloud, Apple,
+  Vercel, EAS, Play Console, App Store Connect, UptimeRobot, sauvegardes) :
+  **[docs/MISE-EN-PRODUCTION.md](docs/MISE-EN-PRODUCTION.md)**.
+- Sauvegardes chiffrées chaque nuit (GitHub Actions, conservées 30 jours) :
+  `scripts/db-backup.sh`, `scripts/db-restore.sh`.
 
 ---
 
