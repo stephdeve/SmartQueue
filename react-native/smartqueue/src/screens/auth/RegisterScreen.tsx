@@ -19,6 +19,8 @@ import { useAuth, useAuthStore } from '../../store/authStore';
 import { routeAfterAuth } from '../../utils/pendingScan';
 import { useCustomAlert } from '../../hooks/useCustomAlert';
 import { useGoogleAuth } from '../../hooks/useGoogleAuth';
+import { AppleSignInButton } from '../../components/AppleSignInButton';
+import * as AppleAuthentication from 'expo-apple-authentication';
 import { useThemeColors } from '../../hooks/useThemeColors';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -262,6 +264,18 @@ export const RegisterScreen: React.FC = () => {
 
   const handleGoToLogin = () => router.push('/login');
 
+  const handleAppleSuccess = async () => {
+    router.replace(await routeAfterAuth(useAuthStore.getState().user?.role));
+  };
+
+  const handleAppleError = (message: string) => {
+    if (message.includes('Network') || message.includes('network')) {
+      showError('📡 Erreur réseau', 'Problème de connexion internet. Vérifiez votre réseau.');
+    } else {
+      showError('Inscription avec Apple', message);
+    }
+  };
+
   const handleGoogleRegisterPress = async () => {
     try {
       const result = await handleGoogleRegister(formData.phone || undefined);
@@ -391,6 +405,14 @@ export const RegisterScreen: React.FC = () => {
               <Text style={[styles.dividerText, { color: colors.textTertiary }]}>ou</Text>
               <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
             </View>
+
+            <AppleSignInButton
+              type={AppleAuthentication.AppleAuthenticationButtonType.SIGN_UP}
+              isDark={isDark}
+              disabled={isLoading || googleLoading}
+              onSuccess={handleAppleSuccess}
+              onError={handleAppleError}
+            />
 
             <SocialButton
               icon="logo-google"

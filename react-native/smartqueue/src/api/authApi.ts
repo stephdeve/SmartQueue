@@ -49,6 +49,16 @@ export interface GoogleAuthData {
   access_token?: string;
 }
 
+/** Données renvoyées par « Se connecter avec Apple » (expo-apple-authentication). */
+export interface AppleAuthData {
+  identity_token: string;
+  /** Code à usage unique : l'API l'échange pour pouvoir révoquer l'accès à la suppression du compte. */
+  authorization_code?: string | null;
+  /** Transmis par Apple seulement à la première autorisation. */
+  given_name?: string | null;
+  family_name?: string | null;
+}
+
 export interface GoogleUserInfo {
   id: string;
   email: string;
@@ -184,6 +194,14 @@ export const authApi = {
       );
       throw error;
     }
+  },
+
+  // Connexion avec Apple (iOS) : création du compte à la première connexion
+  appleLogin: async (appleData: AppleAuthData): Promise<AuthResponse> => {
+    const response = await axiosClient.post("/auth/apple", appleData);
+    const authData = response.data;
+    await saveTokens(authData);
+    return authData;
   },
 
   // Inscription avec Google
