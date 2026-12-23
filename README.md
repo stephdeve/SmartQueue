@@ -1036,7 +1036,7 @@ application construite avec **EAS Build** (APK, AAB, iOS).
 
 - Configuration du service : `render.yaml`, `backend/Dockerfile`, `backend/docker/start.sh`
   (migrations au démarrage, jamais de `migrate:fresh`, `db:wipe` ou de seeders de démonstration).
-- Toutes les étapes manuelles (Supabase, Render, Brevo, Firebase, Google Cloud, Apple,
+- Toutes les étapes manuelles (Supabase, Render, Gmail, Firebase, Google Cloud, Apple,
   Vercel, EAS, Play Console, App Store Connect, UptimeRobot, sauvegardes) :
   **[docs/MISE-EN-PRODUCTION.md](docs/MISE-EN-PRODUCTION.md)**.
 - Sauvegardes chiffrées chaque nuit (GitHub Actions, conservées 30 jours) :
