@@ -13,7 +13,7 @@
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.bestbeedev.smartqueue",
+      "bundleIdentifier": "com.stephdeve.smartq",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       },
@@ -35,7 +35,7 @@
         "android.permission.VIBRATE",
         "android.permission.WAKE_LOCK"
       ],
-      "package": "com.bestbeedev.smartqueue",
+      "package": "com.stephdeve.smartq",
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
         "android.permission.SYSTEM_ALERT_WINDOW",
