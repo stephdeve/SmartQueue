@@ -19,6 +19,7 @@
     "@react-native-firebase/messaging": "~23.8.8",
     "@react-native-google-signin/google-signin": "~16.1.5",
     "axios": "^1.13.6",
+    "babel-preset-expo": "~54.0.10",
     "date-fns": "^4.1.0",
     "expo": "~54.0.37",
     "expo-apple-authentication": "~8.0.8",
