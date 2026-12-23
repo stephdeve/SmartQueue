@@ -21,9 +21,18 @@
  * fonctionner indépendamment ; les deux systèmes coexistent.
  */
 import { useEffect, useRef } from "react";
+import { Platform } from "react-native";
 import * as Notifications from "expo-notifications";
 import { useRouter } from "expo-router";
-import { useNotifications } from "../hooks/useNotifications";
+import {
+  ANDROID_CALLS_CHANNEL_ID,
+  ANDROID_DEFAULT_CHANNEL_ID,
+  useNotifications,
+} from "../hooks/useNotifications";
+import {
+  onFirebaseForegroundMessage,
+  onFirebaseTokenRefresh,
+} from "../utils/firebaseMessaging";
 import { useAuth } from "../store/authStore";
 import axiosClient from "../api/axiosClient";
 
@@ -151,6 +160,40 @@ export default function NotificationsProvider() {
     requestPermission,
     registerFCMToken,
   ]);
+
+  // Nouveau token FCM (rotation, restauration) : l'envoyer à l'API tant que
+  // l'usager est connecté ; l'ancien est désenregistré par registerFCMToken.
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    return onFirebaseTokenRefresh((token) => {
+      registerFCMToken(undefined, token);
+    });
+  }, [isAuthenticated, registerFCMToken]);
+
+  // Android, app au premier plan : le service Firebase passe avant celui
+  // d'expo-notifications et n'affiche rien. On affiche la notification comme
+  // expo-notifications le faisait. (En arrière-plan, Android l'affiche seul ;
+  // sur iOS, la bannière est réglée par firebase.json.)
+  useEffect(() => {
+    if (Platform.OS !== "android") return;
+    return onFirebaseForegroundMessage((message) => {
+      const data = (message.data ?? {}) as Record<string, any>;
+      const title = message.notification?.title ?? data.title;
+      const body = message.notification?.body ?? data.body;
+      if (!title && !body) return;
+      Notifications.scheduleNotificationAsync({
+        content: { title, body, data, sound: "default" },
+        trigger: {
+          channelId:
+            data.type === "ticket_called"
+              ? ANDROID_CALLS_CHANNEL_ID
+              : ANDROID_DEFAULT_CHANNEL_ID,
+        } as Notifications.NotificationTriggerInput,
+      }).catch((err) =>
+        console.warn("[Notifications] affichage au premier plan:", err),
+      );
+    });
+  }, []);
 
   // Enregistrer les catégories d'actions une fois (Android/iOS).
   useEffect(() => {

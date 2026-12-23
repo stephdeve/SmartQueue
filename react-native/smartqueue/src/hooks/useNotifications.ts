@@ -1,13 +1,14 @@
 /**
  * useNotifications — gestion complète des notifications push avec expo-notifications.
  *
- * Deux chemins automatiques :
- *  - Expo Go / EAS (dev)  → getExpoPushTokenAsync → ExponentPushToken[...]
- *                            Le backend appelle l'API Expo Push (proxy FCM gratuit)
- *  - EAS build production → getDevicePushTokenAsync → token FCM natif Android / APNs iOS
- *                            Le backend appelle directement l'API FCM HTTP v1
+ * Choix du token envoyé à l'API (devices.fcm_token) :
+ *  - Build natif avec Firebase → token FCM (@react-native-firebase/messaging)
+ *                                 L'API appelle directement FCM HTTP v1 (Android et iOS)
+ *  - Expo Go / build sans Firebase → getExpoPushTokenAsync → ExponentPushToken[...]
+ *                                 L'API passe par le service Expo Push
  *
- * Dans les deux cas : gratuit, tokens stockés dans PostgreSQL sur Railway.
+ * Dans les deux cas : gratuit. L'affichage, les canaux Android et les taps
+ * restent gérés par expo-notifications.
  */
 import { useState, useCallback } from "react";
 import { Platform } from "react-native";
@@ -15,6 +16,8 @@ import * as Notifications from "expo-notifications";
 import Constants from "expo-constants";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axiosClient from "../api/axiosClient";
+import { authApi } from "../api/authApi";
+import { getFirebaseToken } from "../utils/firebaseMessaging";
 import { useCustomAlert } from "./useCustomAlert";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -123,58 +126,63 @@ export const useNotifications = () => {
     }, []);
 
   // ── Obtenir le token push ─────────────────────────────────────────────────
-  //    1er essai : Expo Push Token  (fonctionne dans Expo Go + EAS)
-  //    Fallback  : token FCM natif  (EAS build production uniquement)
+  //    1er choix : token FCM via Firebase (build natif avec google-services)
+  //    Sinon     : token déjà enregistré, puis Expo Push Token, puis token natif
+  //    Le cache "push_token" désigne le token connu de l'API (lu à la déconnexion) :
+  //    seul registerFCMToken le remplace, après un enregistrement réussi.
   const getFCMToken = useCallback(async (): Promise<string | null> => {
     setIsLoading(true);
     setError(null);
     try {
-      // Retourner le token mis en cache si disponible
       const cached = await AsyncStorage.getItem("push_token");
-      if (cached) {
+
+      let token: string | null = await getFirebaseToken();
+      if (token) {
+        console.log("[Notifications] Token FCM (Firebase) obtenu ✓");
+      } else if (cached) {
         setFcmToken(cached);
         return cached;
       }
 
-      let token: string | null = null;
-
-      try {
-        // projectId requis pour getExpoPushTokenAsync avec EAS
-        const projectId =
-          Constants.expoConfig?.extra?.eas?.projectId ??
-          (Constants as any).easConfig?.projectId;
-
-        const pushToken = await Notifications.getExpoPushTokenAsync(
-          projectId ? { projectId } : {},
-        );
-        token = pushToken.data; // format : ExponentPushToken[xxxxx]
-        console.log("[Notifications] Expo push token obtenu ✓");
-      } catch (expoErr) {
-        console.warn(
-          "[Notifications] getExpoPushTokenAsync échoué, essai token natif:",
-          expoErr,
-        );
+      if (!token) {
         try {
-          const deviceToken = await Notifications.getDevicePushTokenAsync();
-          token =
-            typeof deviceToken.data === "string"
-              ? deviceToken.data
-              : JSON.stringify(deviceToken.data);
-          console.log("[Notifications] Token FCM natif obtenu ✓");
-        } catch (nativeErr) {
-          console.error(
-            "[Notifications] getDevicePushTokenAsync échoué:",
-            nativeErr,
+          // projectId requis pour getExpoPushTokenAsync avec EAS
+          const projectId =
+            Constants.expoConfig?.extra?.eas?.projectId ??
+            (Constants as any).easConfig?.projectId;
+
+          const pushToken = await Notifications.getExpoPushTokenAsync(
+            projectId ? { projectId } : {},
           );
-          setError(
-            "Impossible d'obtenir le token push. Vérifiez la configuration Firebase.",
+          token = pushToken.data; // format : ExponentPushToken[xxxxx]
+          console.log("[Notifications] Expo push token obtenu ✓");
+        } catch (expoErr) {
+          console.warn(
+            "[Notifications] getExpoPushTokenAsync échoué, essai token natif:",
+            expoErr,
           );
+          try {
+            const deviceToken = await Notifications.getDevicePushTokenAsync();
+            token =
+              typeof deviceToken.data === "string"
+                ? deviceToken.data
+                : JSON.stringify(deviceToken.data);
+            console.log("[Notifications] Token FCM natif obtenu ✓");
+          } catch (nativeErr) {
+            console.error(
+              "[Notifications] getDevicePushTokenAsync échoué:",
+              nativeErr,
+            );
+            setError(
+              "Impossible d'obtenir le token push. Vérifiez la configuration Firebase.",
+            );
+          }
         }
       }
 
       if (token) {
         setFcmToken(token);
-        await AsyncStorage.setItem("push_token", token);
+        if (!cached) await AsyncStorage.setItem("push_token", token);
       }
 
       return token;
@@ -187,11 +195,12 @@ export const useNotifications = () => {
     }
   }, []);
 
-  // ── Enregistrer le token auprès du backend (PostgreSQL Railway) ───────────
+  // ── Enregistrer le token auprès de l'API (devices.fcm_token) ─────────────
+  //    token : fourni par onTokenRefresh ; sinon on le demande.
   const registerFCMToken = useCallback(
-    async (deviceId?: string): Promise<void> => {
+    async (deviceId?: string, refreshedToken?: string): Promise<void> => {
       try {
-        const token = fcmToken || (await getFCMToken());
+        const token = refreshedToken ?? (await getFCMToken());
         if (!token) {
           console.warn("[Notifications] Aucun token à enregistrer");
           return;
@@ -211,6 +220,17 @@ export const useNotifications = () => {
           "[Notifications] Token enregistré côté backend ✓",
           token.substring(0, 40) + "…",
         );
+
+        // L'ancien token (token Expo d'une version précédente, token FCM renouvelé)
+        // ne doit plus recevoir les notifications : sinon elles arrivent en double.
+        const previous = await AsyncStorage.getItem("push_token");
+        await AsyncStorage.setItem("push_token", token);
+        setFcmToken(token);
+        if (previous && previous !== token) {
+          await authApi.unregisterCurrentDevice(previous).catch((e: any) =>
+            console.warn("[Notifications] désenregistrement de l'ancien token:", e?.message ?? e),
+          );
+        }
       } catch (err: any) {
         // 401 = pas encore connecté, on ignore silencieusement
         if (err?.response?.status !== 401) {
@@ -221,7 +241,7 @@ export const useNotifications = () => {
         }
       }
     },
-    [fcmToken, getFCMToken],
+    [getFCMToken],
   );
 
   // ── Notification locale immédiate ─────────────────────────────────────────
