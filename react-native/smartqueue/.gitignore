@@ -47,3 +47,7 @@ app-example
 # fichier (GOOGLE_SERVICES_JSON, GOOGLE_SERVICES_INFO_PLIST), jamais versionnée.
 google-services.json
 GoogleService-Info.plist
+
+# firebase.json de React Native Firebase (options d'affichage, aucun secret) :
+# il doit partir avec le projet vers EAS Build, malgré la règle du .gitignore racine.
+!/firebase.json
