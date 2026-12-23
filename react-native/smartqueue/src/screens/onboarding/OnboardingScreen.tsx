@@ -8,7 +8,6 @@ import {
   TouchableOpacity,
   Platform,
 } from 'react-native';
-import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, {
@@ -27,7 +26,9 @@ interface OnboardingSlide {
   id: string;
   title: string;
   description: string;
-  image: string;
+  // Illustration : une icône dans un disque de la couleur de la diapositive.
+  // (Les images d'origine pointaient vers un disque local, absentes de l'app.)
+  icon: keyof typeof Ionicons.glyphMap;
   color: string;
 }
 
@@ -36,21 +37,21 @@ const slides: OnboardingSlide[] = [
     id: '1',
     title: 'Gagnez du Temps',
     description: 'Ne faites plus la queue physiquement. Rejoignez des files d\'attente virtuelles instantanément.',
-    image: '/Users/bestbeedev/.gemini/antigravity/brain/e909e1b7-bd64-4663-b7a7-2dc90c643127/onboarding_welcome_1773191481722.png',
+    icon: 'time-outline',
     color: '#2563EB',
   },
   {
     id: '2',
     title: 'Scannez & Rejoignez',
     description: 'Scannez simplement le code QR de l\'établissement pour obtenir votre ticket numérique.',
-    image: '/Users/bestbeedev/.gemini/antigravity/brain/e909e1b7-bd64-4663-b7a7-2dc90c643127/onboarding_scan_1773191502573.png',
+    icon: 'qr-code-outline',
     color: '#10B981',
   },
   {
     id: '3',
     title: 'Suivi en Temps Réel',
     description: 'Suivez votre position en direct et recevez une notification lorsqu\'il est temps de vous présenter.',
-    image: '/Users/bestbeedev/.gemini/antigravity/brain/e909e1b7-bd64-4663-b7a7-2dc90c643127/onboarding_live_1773191531012.png',
+    icon: 'notifications-outline',
     color: '#F59E0B',
   },
 ];
@@ -127,12 +128,19 @@ export const OnboardingScreen = () => {
     return (
       <View style={[styles.slide, { width: windowWidth }]}>
         <View style={styles.imageContainer}>
-          <Image
-            source={item.image}
-            style={[styles.image, { width: windowWidth * 0.85, height: windowWidth * 0.85 }]}
-            contentFit="contain"
-            transition={500}
-          />
+          <View
+            style={[
+              styles.image,
+              {
+                width: windowWidth * 0.6,
+                height: windowWidth * 0.6,
+                borderRadius: windowWidth * 0.3,
+                backgroundColor: `${item.color}1A`,
+              },
+            ]}
+          >
+            <Ionicons name={item.icon} size={windowWidth * 0.26} color={item.color} />
+          </View>
         </View>
         <View style={styles.textContainer}>
           <Text style={[styles.title, { color: colors.textPrimary }]}>{item.title}</Text>
@@ -213,7 +221,8 @@ const styles = StyleSheet.create({
     marginTop: 40,
   },
   image: {
-    // shadow logic simplified for performance in pager
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   textContainer: {
     flex: 0.4,
