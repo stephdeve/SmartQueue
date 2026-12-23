@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sauvegarde chiffrée d'une base PostgreSQL (Supabase ou ancienne base Railway).
+# Sauvegarde chiffrée d'une base PostgreSQL (Supabase).
 #
 #   DB_URL='postgresql://…' BACKUP_PASSPHRASE='…' scripts/db-backup.sh [dossier]
 #

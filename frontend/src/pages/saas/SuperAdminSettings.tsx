@@ -2,7 +2,7 @@
  * Paramètres super admin : diagnostic de la configuration de production.
  *
  * La configuration de la plateforme vit dans les variables d'environnement du
- * serveur (Railway…). Cette page indique, sans jamais afficher de secret, si
+ * serveur (Render). Cette page indique, sans jamais afficher de secret, si
  * chaque service est configuré et opérationnel, et rappelle la variable à régler.
  * (L'ancienne version présentait des formulaires non reliés au serveur.)
  */
