@@ -257,6 +257,49 @@ class CriticalPathsTest extends TestCase
         $this->assertSame('absent', $ticket->fresh()->status);
     }
 
+    public function test_agent_serves_a_customer_without_smartphone_from_ticket_to_close(): void
+    {
+        $agent = $this->agentFor($this->service);
+        Sanctum::actingAs($agent);
+
+        $this->postJson('/api/agent/tickets', [
+            'service_id' => $this->service->id,
+            'customer_name' => 'Awa',
+            'customer_phone' => '+22990000000',
+        ])->assertSuccessful();
+
+        $ticket = Ticket::where('service_id', $this->service->id)->latest('id')->firstOrFail();
+        $this->assertNull($ticket->user_id);
+        $this->assertSame('agent', $ticket->source);
+        $this->assertSame('waiting', $ticket->status);
+        $this->assertSame('2026-10-20', $ticket->valid_date->toDateString());
+
+        $this->postJson("/api/services/{$this->service->id}/call-next")->assertOk();
+        $this->assertSame('called', $ticket->fresh()->status);
+
+        $this->postJson("/api/tickets/{$ticket->id}/recall")->assertOk();
+        $this->postJson("/api/tickets/{$ticket->id}/close")->assertOk();
+        $this->assertSame('closed', $ticket->fresh()->status);
+
+        // Pas de compte, donc ni push ni SMS : l'agent annonce le numéro au guichet
+        Bus::assertNotDispatched(SendPushNotification::class);
+        Bus::assertNotDispatched(\App\Jobs\SendSmsNotification::class);
+    }
+
+    public function test_agent_cannot_create_a_ticket_for_a_service_it_does_not_serve(): void
+    {
+        $other = Service::create([
+            'establishment_id' => $this->establishment->id,
+            'name' => 'Urbanisme',
+            'status' => 'open',
+            'avg_service_time_minutes' => 5,
+        ]);
+        Sanctum::actingAs($this->agentFor($this->service));
+
+        $this->postJson('/api/agent/tickets', ['service_id' => $other->id])->assertForbidden();
+        $this->assertSame(0, Ticket::where('service_id', $other->id)->count());
+    }
+
     // ── Envoi de fichier ────────────────────────────────────────────────────
 
     public function test_admin_uploads_a_service_sound_with_type_and_size_limits(): void
