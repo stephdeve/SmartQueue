@@ -8,7 +8,8 @@ use App\Http\Requests\RegisterRequest;
 use App\Http\Requests\LoginRequest;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Http;
+use App\Support\IdTokenException;
+use App\Support\IdTokenVerifier;
 use Symfony\Component\HttpFoundation\Response;
 
 class AuthController extends Controller
@@ -142,36 +143,32 @@ class AuthController extends Controller
     /**
      * Vérifie un ID token Google et retourne ses claims, ou une réponse d'erreur.
      *
-     * L'audience (aud) DOIT correspondre à un client OAuth de l'application : sans
-     * ce contrôle, un ID token émis pour n'importe quelle autre application Google
-     * permettrait de se connecter au compte SmartQueue de cet email.
+     * Vérification locale (IdTokenVerifier) : signature avec les clés publiques de
+     * Google, expiration, émetteur et audience. L'audience (aud) DOIT être un client
+     * OAuth de l'application (GOOGLE_CLIENT_IDS) : sans ce contrôle, un ID token émis
+     * pour n'importe quelle autre application Google permettrait de se connecter au
+     * compte SmartQ de cet email. Sans GOOGLE_CLIENT_IDS, la connexion est refusée.
      */
     private function verifyGoogleIdToken(string $idToken): array|\Illuminate\Http\JsonResponse
     {
-        $googleResponse = Http::timeout(10)->get('https://oauth2.googleapis.com/tokeninfo', [
-            'id_token' => $idToken,
-        ]);
-
-        if (!$googleResponse->ok()) {
-            return response()->json(['message' => 'Connexion Google invalide. Réessayez.'], Response::HTTP_UNAUTHORIZED);
-        }
-
-        $googleUser = (array) $googleResponse->json();
-
-        $allowedAudiences = array_values(array_filter(array_map(
-            'trim',
-            explode(',', (string) config('services.google.client_ids', ''))
-        )));
-        if (!empty($allowedAudiences)) {
-            if (!in_array($googleUser['aud'] ?? null, $allowedAudiences, true)) {
-                return response()->json(['message' => 'Connexion Google refusée pour cette application.'], Response::HTTP_UNAUTHORIZED);
+        try {
+            $googleUser = app(IdTokenVerifier::class)->verify(
+                $idToken,
+                'https://www.googleapis.com/oauth2/v3/certs',
+                ['accounts.google.com', 'https://accounts.google.com'],
+                explode(',', (string) config('services.google.client_ids', '')),
+            );
+        } catch (IdTokenException $e) {
+            \Log::warning('[Google] ID token refusé : '.$e->getMessage());
+            if ($e->serverSide) {
+                return response()->json(['message' => 'Connexion Google indisponible pour le moment.'], Response::HTTP_SERVICE_UNAVAILABLE);
             }
-        } else {
-            \Log::warning('GOOGLE_CLIENT_IDS non configuré : audience des ID tokens Google non vérifiée');
-        }
 
-        if (!in_array($googleUser['iss'] ?? null, ['accounts.google.com', 'https://accounts.google.com'], true)) {
-            return response()->json(['message' => 'Connexion Google invalide. Réessayez.'], Response::HTTP_UNAUTHORIZED);
+            return response()->json([
+                'message' => str_contains($e->getMessage(), 'audience')
+                    ? 'Connexion Google refusée pour cette application.'
+                    : 'Connexion Google invalide. Réessayez.',
+            ], Response::HTTP_UNAUTHORIZED);
         }
 
         // Vérifier que l'email est vérifié par Google
@@ -180,6 +177,16 @@ class AuthController extends Controller
         }
 
         return $googleUser;
+    }
+
+    /**
+     * Compte lié à ce compte Google : d'abord par google_id (identifiant stable),
+     * puis par l'e-mail vérifié par Google (casse ignorée).
+     */
+    private function findUserForGoogle(array $googleUser): ?User
+    {
+        return User::where('google_id', (string) $googleUser['sub'])->first()
+            ?? User::whereRaw('lower(email) = ?', [mb_strtolower((string) $googleUser['email'])])->first();
     }
 
     /**
@@ -196,8 +203,8 @@ class AuthController extends Controller
             return $googleUser;
         }
 
-        // Chercher ou créer l'utilisateur
-        $user = User::where('email', $googleUser['email'])->first();
+        // Chercher ou créer l'utilisateur (rôle user : jamais celui envoyé par le client)
+        $user = $this->findUserForGoogle($googleUser);
 
         if (!$user) {
             // Créer un nouvel utilisateur automatiquement
@@ -242,11 +249,14 @@ class AuthController extends Controller
         }
 
         // Vérifier si l'utilisateur existe déjà
-        $existingUser = User::where('email', $googleUser['email'])->first();
+        $existingUser = $this->findUserForGoogle($googleUser);
 
         if ($existingUser) {
             if ($existingUser->isInactive()) {
                 return response()->json(['message' => 'Compte désactivé. Contactez votre administrateur.'], Response::HTTP_FORBIDDEN);
+            }
+            if (empty($existingUser->google_id)) {
+                $existingUser->update(['google_id' => (string) $googleUser['sub']]);
             }
             // Mettre à jour le phone si fourni
             if ($request->phone && !$existingUser->phone) {

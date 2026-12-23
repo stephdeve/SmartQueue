@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
+use Tests\Concerns\SignsIdTokens;
 use Tests\TestCase;
 
 /**
@@ -27,6 +28,7 @@ use Tests\TestCase;
 class CriticalPathsTest extends TestCase
 {
     use RefreshDatabase;
+    use SignsIdTokens;
 
     private const GOOGLE_AUDIENCE = 'web-client.apps.googleusercontent.com';
 
@@ -86,19 +88,21 @@ class CriticalPathsTest extends TestCase
         return Ticket::findOrFail($id);
     }
 
-    private function fakeGoogleClaims(array $claims): void
+    /** ID token Google réellement signé, clés publiques publiées via Http::fake. */
+    private function googleIdToken(array $claims): string
     {
-        Http::fake([
-            'oauth2.googleapis.com/*' => Http::response(array_merge([
-                'iss' => 'https://accounts.google.com',
-                'aud' => self::GOOGLE_AUDIENCE,
-                'sub' => '1234567890',
-                'email' => 'awa@example.com',
-                'email_verified' => 'true',
-                'name' => 'Awa',
-                'exp' => (string) now()->addHour()->timestamp,
-            ], $claims)),
-        ]);
+        $this->publishJwks('https://www.googleapis.com/oauth2/v3/certs');
+
+        return $this->signIdToken(array_merge([
+            'iss' => 'https://accounts.google.com',
+            'aud' => self::GOOGLE_AUDIENCE,
+            'sub' => '1234567890',
+            'email' => 'awa@example.com',
+            'email_verified' => true,
+            'name' => 'Awa',
+            'iat' => now()->timestamp,
+            'exp' => now()->addHour()->timestamp,
+        ], $claims));
     }
 
     // ── Inscription et connexion ────────────────────────────────────────────
@@ -142,9 +146,7 @@ class CriticalPathsTest extends TestCase
 
     public function test_google_login_creates_a_plain_user_and_ignores_any_role_sent(): void
     {
-        $this->fakeGoogleClaims([]);
-
-        $this->postJson('/api/auth/google', ['id_token' => 'token', 'role' => 'admin'])
+        $this->postJson('/api/auth/google', ['id_token' => $this->googleIdToken([]), 'role' => 'admin'])
             ->assertOk()->assertJsonPath('user.role', 'user')->assertJsonStructure(['token']);
 
         $user = User::where('email', 'awa@example.com')->firstOrFail();
@@ -154,17 +156,17 @@ class CriticalPathsTest extends TestCase
 
     public function test_google_login_rejects_a_token_issued_for_another_application(): void
     {
-        $this->fakeGoogleClaims(['aud' => 'other-app.apps.googleusercontent.com']);
+        $token = $this->googleIdToken(['aud' => 'other-app.apps.googleusercontent.com']);
 
-        $this->postJson('/api/auth/google', ['id_token' => 'token'])->assertUnauthorized();
+        $this->postJson('/api/auth/google', ['id_token' => $token])->assertUnauthorized();
         $this->assertDatabaseMissing('users', ['email' => 'awa@example.com']);
     }
 
     public function test_google_login_rejects_an_unverified_email(): void
     {
-        $this->fakeGoogleClaims(['email_verified' => 'false']);
+        $token = $this->googleIdToken(['email_verified' => false]);
 
-        $this->postJson('/api/auth/google', ['id_token' => 'token'])->assertUnauthorized();
+        $this->postJson('/api/auth/google', ['id_token' => $token])->assertUnauthorized();
     }
 
     // ── Scan du QR code ─────────────────────────────────────────────────────
