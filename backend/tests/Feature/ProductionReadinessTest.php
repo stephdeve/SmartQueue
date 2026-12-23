@@ -232,5 +232,15 @@ class ProductionReadinessTest extends TestCase
         $checks = collect($this->getJson('/api/saas/admin/config')->assertOk()->json('checks'))->keyBy('key');
         $this->assertSame('error', $checks['mail']['level'], 'MAIL_MAILER=log ne doit pas passer pour configuré');
         $this->assertArrayNotHasKey('secret', $checks->first());
+
+        // Gmail sans jeton d'actualisation : chaque envoi échouerait.
+        config(['mail.default' => 'gmail', 'mail.mailers.gmail.client_id' => 'id', 'mail.mailers.gmail.client_secret' => 'secret']);
+        $mail = collect($this->getJson('/api/saas/admin/config')->json('checks'))->keyBy('key')['mail'];
+        $this->assertSame('error', $mail['level'], 'GMAIL_REFRESH_TOKEN manquant');
+
+        config(['mail.mailers.gmail.refresh_token' => '1//jeton']);
+        $mail = collect($this->getJson('/api/saas/admin/config')->json('checks'))->keyBy('key')['mail'];
+        $this->assertSame('ok', $mail['level']);
+        $this->assertStringNotContainsString('1//jeton', json_encode($mail));
     }
 }

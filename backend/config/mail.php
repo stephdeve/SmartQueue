@@ -71,6 +71,16 @@ return [
             'key' => env('BREVO_API_KEY'),
         ],
 
+        // API HTTPS de Gmail : envoi depuis un compte Gmail, sans SMTP ni domaine.
+        // Client OAuth + jeton d'actualisation (scope gmail.send), voir
+        // docs/MISE-EN-PRODUCTION.md. MAIL_FROM_ADDRESS = l'adresse de ce compte.
+        'gmail' => [
+            'transport' => 'gmail',
+            'client_id' => env('GMAIL_CLIENT_ID'),
+            'client_secret' => env('GMAIL_CLIENT_SECRET'),
+            'refresh_token' => env('GMAIL_REFRESH_TOKEN'),
+        ],
+
         'sendmail' => [
             'transport' => 'sendmail',
             'path' => env('MAIL_SENDMAIL_PATH', '/usr/sbin/sendmail -bs -i'),

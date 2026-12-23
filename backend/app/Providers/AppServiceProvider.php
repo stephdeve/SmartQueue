@@ -12,6 +12,8 @@ use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Database\Events\NoPendingMigrations;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use App\Mail\Transport\GmailApiTransport;
+use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Component\Mailer\Bridge\Brevo\Transport\BrevoTransportFactory;
 use Symfony\Component\Mailer\Transport\Dsn;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -95,6 +97,17 @@ class AppServiceProvider extends ServiceProvider
 
             return (new BrevoTransportFactory(null, $client))
                 ->create(new Dsn('brevo+api', 'default', (string) ($config['key'] ?? '')));
+        });
+
+        // API HTTPS de Gmail : envoi depuis le compte Gmail de l'éditeur (pas de domaine
+        // à acheter). Brevo, lui, remplace un expéditeur @gmail.com par une adresse à lui.
+        Mail::extend('gmail', function (array $config) {
+            return new GmailApiTransport(
+                app()->bound(HttpClientInterface::class) ? app(HttpClientInterface::class) : HttpClient::create(),
+                (string) ($config['client_id'] ?? ''),
+                (string) ($config['client_secret'] ?? ''),
+                (string) ($config['refresh_token'] ?? ''),
+            );
         });
 
         // Supabase : chaque table reste invisible de l'API REST publique. Vérifié à

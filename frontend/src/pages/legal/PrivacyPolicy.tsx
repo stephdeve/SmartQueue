@@ -88,8 +88,8 @@ export default function PrivacyPolicy() {
             (hébergement du serveur, Francfort, Allemagne), Supabase (base de données et stockage de fichiers),
             Vercel (hébergement du site web, qui mesure aussi la fréquentation des pages de manière anonyme),
             Google Firebase Cloud Messaging et Apple Push Notification service (acheminement des notifications),
-            Expo (acheminement des notifications pour certaines versions de l'application), Brevo (envoi des
-            e-mails), et Google ou Apple si vous choisissez de vous connecter avec eux.
+            Expo (acheminement des notifications pour certaines versions de l'application), Google Gmail (envoi
+            des e-mails), et Google ou Apple si vous choisissez de vous connecter avec eux.
           </li>
         </ul>
         <p>Vos données ne sont communiquées à aucun autre tiers, sauf obligation légale.</p>

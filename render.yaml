@@ -109,12 +109,17 @@ services:
       - key: AWS_USE_PATH_STYLE_ENDPOINT
         value: "true"
 
-      # ── E-mails : API HTTPS de Brevo (SMTP bloqué sur le plan gratuit) ───
+      # ── E-mails : API HTTPS de Gmail (SMTP bloqué sur le plan gratuit) ───
+      # (autre choix : MAIL_MAILER=brevo + BREVO_API_KEY, avec un domaine à soi)
       - key: MAIL_MAILER
-        value: brevo
-      - key: BREVO_API_KEY
+        value: gmail
+      - key: GMAIL_CLIENT_ID
         sync: false
-      - key: MAIL_FROM_ADDRESS  # expéditeur vérifié dans Brevo
+      - key: GMAIL_CLIENT_SECRET
+        sync: false
+      - key: GMAIL_REFRESH_TOKEN  # scope gmail.send, accordé par le compte expéditeur
+        sync: false
+      - key: MAIL_FROM_ADDRESS  # l'adresse Gmail qui a accordé le jeton
         sync: false
       - key: MAIL_FROM_NAME
         value: SmartQ

@@ -266,6 +266,15 @@ class MonitoringController extends Controller
         $broadcast = (string) config('broadcasting.default');
         $cors = array_values(array_filter((array) config('cors.allowed_origins', [])));
         $googleIds = array_filter(array_map('trim', explode(',', (string) config('services.google.client_ids'))));
+        // Le transport choisi doit aussi avoir ses identifiants, sinon chaque envoi échoue.
+        $mailReady = match ($mailer) {
+            'log', 'array' => false,
+            'gmail' => filled(config('mail.mailers.gmail.client_id'))
+                && filled(config('mail.mailers.gmail.client_secret'))
+                && filled(config('mail.mailers.gmail.refresh_token')),
+            'brevo' => filled(config('mail.mailers.brevo.key')),
+            default => true,
+        };
         $twilioReady = filled(config('services.twilio.sid')) && filled(config('services.twilio.token')) && filled(config('services.twilio.from'));
 
         // Signaux de vie écrits par le planificateur (chaque minute) et par un job
@@ -294,7 +303,7 @@ class MonitoringController extends Controller
             $check('frontend_url', 'URL du site web', (string) (config('app.frontend_url') ?: '—'),
                 config('app.frontend_url') ? 'ok' : 'warning', 'FRONTEND_URL : utilisée dans le lien des e-mails de réinitialisation'),
             $check('mail', 'E-mails', $mailer,
-                in_array($mailer, ['log', 'array'], true) ? 'error' : 'ok', "MAIL_MAILER (smtp, resend…) et MAIL_* : sinon aucun e-mail de réinitialisation n'est envoyé"),
+                $mailReady ? 'ok' : 'error', "MAIL_MAILER=gmail avec GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET et GMAIL_REFRESH_TOKEN (ou brevo avec BREVO_API_KEY) : sinon aucun e-mail de réinitialisation n'est envoyé"),
             $check('queue', 'File de jobs', $queue,
                 $queue === 'sync' ? 'warning' : 'ok', 'QUEUE_CONNECTION=database : en « sync », les envois push/SMS ralentissent les requêtes'),
             $check('queue_worker', 'Worker de jobs', $queueAt ? 'dernier signal '.$queueAt : 'aucun signal',
