@@ -56,6 +56,17 @@ return [
         'from' => env('TWILIO_FROM'),
     ],
 
+    // Connexion avec Apple. client_ids : bundle iOS de l'app (et Services ID pour le
+    // web), séparés par des virgules, acceptés comme audience des identity tokens.
+    // team_id, key_id, private_key (contenu du fichier .p8 « Sign in with Apple ») :
+    // échange du code d'autorisation et révocation du jeton à la suppression du compte.
+    'apple' => [
+        'client_ids' => env('APPLE_CLIENT_IDS', ''),
+        'team_id' => env('APPLE_TEAM_ID'),
+        'key_id' => env('APPLE_KEY_ID'),
+        'private_key' => env('APPLE_PRIVATE_KEY'),
+    ],
+
     // Google Sign-In : identifiants OAuth (web, android, ios) acceptés comme audience
     // des ID tokens, séparés par des virgules.
     'google' => [

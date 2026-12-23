@@ -8,6 +8,7 @@ use App\Http\Requests\RegisterRequest;
 use App\Http\Requests\LoginRequest;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use App\Services\AppleSignInService;
 use App\Support\IdTokenException;
 use App\Support\IdTokenVerifier;
 use Symfony\Component\HttpFoundation\Response;
@@ -278,5 +279,80 @@ class AuthController extends Controller
         ]);
 
         return $this->issueSession($user, Response::HTTP_CREATED);
+    }
+
+    /**
+     * Connexion avec Apple (bouton iOS).
+     *
+     * identity_token : vérifié sur le serveur (signature Apple, expiration,
+     * audience = APPLE_CLIENT_IDS). Le compte est retrouvé par apple_id, puis par
+     * l'e-mail fourni par Apple (adresse relais @privaterelay.appleid.com possible) ;
+     * sinon il est créé avec le rôle user. Le nom n'est transmis par Apple qu'à la
+     * première autorisation : il ne sert qu'à la création du compte.
+     * authorization_code : échangé contre un jeton conservé chiffré, pour révoquer
+     * l'accès à la suppression du compte.
+     */
+    public function appleLogin(Request $request, AppleSignInService $apple)
+    {
+        $data = $request->validate([
+            'identity_token' => 'required|string',
+            'authorization_code' => 'nullable|string|max:1024',
+            'given_name' => 'nullable|string|max:100',
+            'family_name' => 'nullable|string|max:100',
+        ]);
+
+        try {
+            $claims = $apple->verifyIdentityToken($data['identity_token']);
+        } catch (IdTokenException $e) {
+            \Log::warning('[Apple] identity token refusé : '.$e->getMessage());
+            if ($e->serverSide) {
+                return response()->json(['message' => 'Connexion avec Apple indisponible pour le moment.'], Response::HTTP_SERVICE_UNAVAILABLE);
+            }
+
+            return response()->json(['message' => 'Connexion avec Apple invalide. Réessayez.'], Response::HTTP_UNAUTHORIZED);
+        }
+
+        $appleId = (string) $claims['sub'];
+        $email = isset($claims['email']) && filter_var($claims['email_verified'] ?? true, FILTER_VALIDATE_BOOLEAN)
+            ? mb_strtolower((string) $claims['email'])
+            : null;
+
+        $user = User::where('apple_id', $appleId)->first()
+            ?? ($email ? User::whereRaw('lower(email) = ?', [$email])->first() : null);
+        $status = Response::HTTP_OK;
+
+        if ($user) {
+            if ($user->isInactive()) {
+                return response()->json(['message' => 'Compte désactivé. Contactez votre administrateur.'], Response::HTTP_FORBIDDEN);
+            }
+            if (empty($user->apple_id)) {
+                $user->forceFill(['apple_id' => $appleId])->save();
+            }
+        } else {
+            if (!$email) {
+                return response()->json([
+                    'message' => "Apple n'a pas transmis d'adresse e-mail. Dans Réglages > Identifiant Apple > Connexion avec Apple, retirez SmartQ puis réessayez.",
+                ], Response::HTTP_UNPROCESSABLE_ENTITY);
+            }
+            $name = trim(($data['given_name'] ?? '').' '.($data['family_name'] ?? ''));
+            $user = User::create([
+                'name' => $name !== '' ? $name : explode('@', $email)[0],
+                'email' => $email,
+                'password' => Hash::make(\Illuminate\Support\Str::random(32)),
+                'role' => 'user',
+                'apple_id' => $appleId,
+            ]);
+            $status = Response::HTTP_CREATED;
+        }
+
+        if (!empty($data['authorization_code'])) {
+            $clientId = (string) (is_array($claims['aud']) ? $claims['aud'][0] : $claims['aud']);
+            $refreshToken = $apple->exchangeAuthorizationCode($data['authorization_code'], $clientId);
+            if ($refreshToken) {
+                $user->forceFill(['apple_token' => ['client_id' => $clientId, 'refresh_token' => $refreshToken]])->save();
+            }
+        }
+
+        return $this->issueSession($user, $status);
     }
 }

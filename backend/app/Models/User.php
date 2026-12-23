@@ -34,6 +34,8 @@ class User extends Authenticatable
         // Google OAuth
         'google_id',
         'avatar',
+        // Connexion avec Apple (identifiant stable chez Apple)
+        'apple_id',
     ];
 
     /**
@@ -45,6 +47,8 @@ class User extends Authenticatable
         'password',
         'remember_token',
         'google_id',
+        'apple_id',
+        'apple_token',
         'stats_data',
     ];
 
@@ -60,6 +64,8 @@ class User extends Authenticatable
             'password' => 'hashed',
             'pending_subscription' => 'array',
             'last_login_at' => 'datetime',
+            // {client_id, refresh_token} Apple, chiffrés avec APP_KEY
+            'apple_token' => 'encrypted:array',
         ];
     }
 
