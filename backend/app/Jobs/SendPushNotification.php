@@ -164,6 +164,44 @@ class SendPushNotification implements ShouldQueue
         }
     }
 
+    /** Code FcmError de la réponse d'erreur FCM v1 (UNREGISTERED, INVALID_ARGUMENT…). */
+    public static function fcmErrorCode(?array $response): string
+    {
+        foreach ((array) ($response['error']['details'] ?? []) as $detail) {
+            if (is_array($detail) && ! empty($detail['errorCode'])) {
+                return (string) $detail['errorCode'];
+            }
+        }
+
+        return (string) ($response['error']['status'] ?? '');
+    }
+
+    /**
+     * Vrai quand FCM refuse le token lui-même, et non le message : seul ce cas
+     * justifie de supprimer l'appareil. INVALID_ARGUMENT sert aussi pour un
+     * message mal formé ; supprimer alors tous les tokens viderait la table.
+     */
+    public static function isDeadTokenError(?array $response): bool
+    {
+        $code = self::fcmErrorCode($response);
+        if ($code === 'UNREGISTERED') {
+            return true;
+        }
+        if ($code !== 'INVALID_ARGUMENT') {
+            return false;
+        }
+
+        foreach ((array) ($response['error']['details'] ?? []) as $detail) {
+            foreach ((array) ($detail['fieldViolations'] ?? []) as $violation) {
+                if (($violation['field'] ?? '') === 'message.token') {
+                    return true;
+                }
+            }
+        }
+
+        return stripos((string) ($response['error']['message'] ?? ''), 'registration token') !== false;
+    }
+
     private function isCalledAlert(): bool
     {
         return ($this->data['type'] ?? '') === 'ticket_called';
@@ -285,12 +323,12 @@ class SendPushNotification implements ShouldQueue
                 $anyFailed = true;
                 $body      = (string) $e->getResponse()->getBody();
                 $decoded   = json_decode($body, true);
-                $errCode   = $decoded['error']['details'][0]['errorCode'] ?? '';
+                $errCode   = self::fcmErrorCode(is_array($decoded) ? $decoded : null);
 
                 Log::error('[Push] FCM token error', ['code' => $errCode, 'token' => substr($token, 0, 20)]);
 
-                // Supprimer les tokens invalides
-                if (in_array($errCode, ['UNREGISTERED', 'INVALID_ARGUMENT'])) {
+                // Supprimer les tokens invalides (pas les erreurs de message)
+                if (self::isDeadTokenError(is_array($decoded) ? $decoded : null)) {
                     Device::where('fcm_token', $token)->delete();
                     Log::info('[Push] Token FCM invalide supprimé');
                 }
