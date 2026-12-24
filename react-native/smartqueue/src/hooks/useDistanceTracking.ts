@@ -42,7 +42,7 @@ export const useDistanceTracking = (
   const [distanceInfo, setDistanceInfo] = useState<DistanceInfo | null>(null);
   const [lastUpdate, setLastUpdate] = useState<Date | null>(null);
   const lastPositionRef = useRef<Coordinates | null>(null);
-  const refreshIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const refreshIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // Use geolocation with position watching
   const {

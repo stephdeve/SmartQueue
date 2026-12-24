@@ -131,7 +131,7 @@ export const CustomAlert: React.FC<CustomAlertProps> = ({
   const scaleAnim = useRef(new Animated.Value(0.7)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const progressAnim = useRef(new Animated.Value(0)).current;
-  const autoCloseTimer = useRef<NodeJS.Timeout | null>(null);
+  const autoCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   
   const [screenWidth, setScreenWidth] = React.useState(width);
   const responsive = getResponsiveSize(screenWidth);
