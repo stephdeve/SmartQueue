@@ -10,6 +10,7 @@ import { login } from "@/store/authSlice";
 import { Link, Navigate } from "react-router-dom";
 import { Lock, Mail } from "lucide-react";
 import { toast } from "sonner";
+import PublicToaster from "@/components/PublicToaster";
 
 export default function Login() {
   const dispatch = useAppDispatch();
@@ -44,6 +45,7 @@ export default function Login() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
+      <PublicToaster />
       <div className="w-full max-w-lg">
         {/* Logo et titre */}
         <div className="text-center mb-8">

@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Lock, Eye, EyeOff, ArrowLeft, CheckCircle } from 'lucide-react'
 import { api } from '@/api/axios'
 import { toast } from 'sonner'
+import PublicToaster from '@/components/PublicToaster'
 
 export default function ResetPassword() {
   const [searchParams] = useSearchParams()
@@ -65,6 +66,7 @@ export default function ResetPassword() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
+      <PublicToaster />
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-8">

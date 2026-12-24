@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Mail, ArrowLeft, CheckCircle } from 'lucide-react'
 import { api } from '@/api/axios'
 import { toast } from 'sonner'
+import PublicToaster from '@/components/PublicToaster'
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState('')
@@ -25,6 +26,7 @@ export default function ForgotPassword() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
+      <PublicToaster />
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-8">

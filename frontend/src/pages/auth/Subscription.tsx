@@ -12,6 +12,7 @@ import { useAppDispatch, useAppSelector } from '@/store'
 import { logout, refreshMe, subscribe } from '@/store/authSlice'
 import { Check, Crown, Zap, Building, Users, ArrowRight, Shield, Headphones, TrendingUp, AlertCircle, CalendarClock } from 'lucide-react'
 import { toast } from 'sonner'
+import PublicToaster from '@/components/PublicToaster'
 import { annualPrice, formatFcfa, usePlans, type Plan } from '@/lib/plans'
 
 const PLAN_STYLE: Record<string, { icon: any; color: string }> = {
@@ -95,6 +96,7 @@ export default function SubscriptionPlan() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+      <PublicToaster />
       {/* Header */}
       <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

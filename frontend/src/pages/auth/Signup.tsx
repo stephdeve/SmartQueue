@@ -4,6 +4,7 @@ import { signup } from "@/store/authSlice";
 import { Navigate, Link } from "react-router-dom";
 import { Lock, Mail, User, Phone, AlertCircle, Building, Eye, EyeOff, MapPin, Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
+import PublicToaster from "@/components/PublicToaster";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { signupSchema, type SignupFormData } from "@/lib/schemas/auth";
@@ -82,6 +83,7 @@ export default function Signup() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
+      <PublicToaster />
       <div className="w-full max-w-lg">
         {/* Logo et titre */}
         <div className="text-center mb-8">
