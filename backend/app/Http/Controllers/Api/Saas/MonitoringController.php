@@ -266,6 +266,7 @@ class MonitoringController extends Controller
         $broadcast = (string) config('broadcasting.default');
         $cors = array_values(array_filter((array) config('cors.allowed_origins', [])));
         $googleIds = array_filter(array_map('trim', explode(',', (string) config('services.google.client_ids'))));
+        $firebaseProject = app(\App\Services\FirebaseAuthService::class)->projectId();
         // Le transport choisi doit aussi avoir ses identifiants, sinon chaque envoi échoue.
         $mailReady = match ($mailer) {
             'log', 'array' => false,
@@ -318,8 +319,10 @@ class MonitoringController extends Controller
                 !config('services.sms.enabled') ? 'désactivés' : ($twilioReady ? 'configuré' : 'non configuré'),
                 (!config('services.sms.enabled') || $twilioReady) ? 'ok' : 'error',
                 'SMS_ENABLED=false : préférences SMS basculées sur push + in-app. À true : TWILIO_SID, TWILIO_TOKEN, TWILIO_FROM'),
-            $check('google', 'Connexion Google', $googleIds ? count($googleIds).' client(s) OAuth' : 'non configuré',
-                $googleIds ? 'ok' : 'warning', "GOOGLE_CLIENT_IDS : sans liste, l'audience des jetons Google n'est pas vérifiée"),
+            $check('google', 'Connexion Google (Firebase Authentication)', $firebaseProject ? 'projet '.$firebaseProject : 'non configuré',
+                $firebaseProject ? 'ok' : 'warning', "FIREBASE_SERVICE_ACCOUNT_JSON (ou FIREBASE_PROJECT_ID) : l'app envoie un ID token Firebase, accepté seulement pour ce projet"),
+            $check('google_legacy', 'Connexion Google directe (anciens builds)', $googleIds ? count($googleIds).' client(s) OAuth' : 'non configuré',
+                ($googleIds || $firebaseProject) ? 'ok' : 'warning', "GOOGLE_CLIENT_IDS : utilisé seulement par un build sans Firebase ; facultatif quand Firebase est configuré"),
             $check('cors', 'Origines autorisées (CORS)', $cors ? implode(', ', $cors) : '—',
                 in_array('*', $cors, true) ? 'warning' : 'ok', 'CORS_ALLOWED_ORIGINS=https://votre-domaine (au lieu de *)'),
         ];

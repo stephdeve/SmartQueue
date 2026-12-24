@@ -75,6 +75,8 @@ Route::prefix('auth')->group(function () {
     Route::post('google', [AuthController::class, 'googleLogin'])->middleware('throttle:auth');
     Route::post('google/register', [AuthController::class, 'googleRegister'])->middleware('throttle:auth');
     Route::post('apple', [AuthController::class, 'appleLogin'])->middleware('throttle:auth');
+    // Connexion Google par Firebase Authentication (ID token Firebase)
+    Route::post('firebase', [AuthController::class, 'firebaseLogin'])->middleware('throttle:auth');
     // Mot de passe oublié / réinitialisation (public)
     Route::post('forgot', [ForgotPasswordController::class, 'sendResetLink'])->middleware('throttle:auth');
     Route::post('reset', [ForgotPasswordController::class, 'reset'])->middleware('throttle:auth');

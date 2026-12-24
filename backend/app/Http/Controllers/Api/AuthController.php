@@ -9,6 +9,7 @@ use App\Http\Requests\LoginRequest;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use App\Services\AppleSignInService;
+use App\Services\FirebaseAuthService;
 use App\Support\IdTokenException;
 use App\Support\IdTokenVerifier;
 use Symfony\Component\HttpFoundation\Response;
@@ -351,6 +352,80 @@ class AuthController extends Controller
             if ($refreshToken) {
                 $user->forceFill(['apple_token' => ['client_id' => $clientId, 'refresh_token' => $refreshToken]])->save();
             }
+        }
+
+        return $this->issueSession($user, $status);
+    }
+
+    /**
+     * Connexion Google par Firebase Authentication.
+     *
+     * L'app connecte l'usager à Firebase avec son compte Google, puis envoie l'ID
+     * token Firebase. Il est vérifié sur le serveur (signature, expiration,
+     * émetteur et audience = projet Firebase) ; seuls les comptes Google à l'e-mail
+     * vérifié sont admis (d'autres fournisseurs activés dans Firebase, comme
+     * e-mail/mot de passe, donneraient un e-mail non vérifié). Le compte est
+     * retrouvé par firebase_uid, puis par google_id, puis par e-mail ; sinon il est
+     * créé avec le rôle user (jamais celui du client). phone : facultatif, à
+     * l'inscription.
+     */
+    public function firebaseLogin(Request $request, FirebaseAuthService $firebase)
+    {
+        $data = $request->validate([
+            'id_token' => 'required|string',
+            'phone' => 'nullable|string|max:20',
+        ]);
+
+        try {
+            $claims = $firebase->verifyIdToken($data['id_token']);
+        } catch (IdTokenException $e) {
+            \Log::warning('[Firebase] ID token refusé : '.$e->getMessage());
+            if ($e->serverSide) {
+                return response()->json(['message' => 'Connexion Google indisponible pour le moment.'], Response::HTTP_SERVICE_UNAVAILABLE);
+            }
+
+            return response()->json(['message' => 'Connexion Google invalide. Réessayez.'], Response::HTTP_UNAUTHORIZED);
+        }
+
+        if (($claims['firebase']['sign_in_provider'] ?? null) !== 'google.com') {
+            return response()->json(['message' => 'Seule la connexion avec Google est acceptée.'], Response::HTTP_UNAUTHORIZED);
+        }
+        if (empty($claims['email']) || !filter_var($claims['email_verified'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+            return response()->json(['message' => "L'adresse e-mail de ce compte Google n'est pas vérifiée."], Response::HTTP_UNAUTHORIZED);
+        }
+
+        $firebaseUid = (string) $claims['sub'];
+        $googleId = $claims['firebase']['identities']['google.com'][0] ?? null;
+        $googleId = is_scalar($googleId) && (string) $googleId !== '' ? (string) $googleId : null;
+        $email = mb_strtolower((string) $claims['email']);
+
+        $user = User::where('firebase_uid', $firebaseUid)->first()
+            ?? ($googleId ? User::where('google_id', $googleId)->first() : null)
+            ?? User::whereRaw('lower(email) = ?', [$email])->first();
+        $status = Response::HTTP_OK;
+
+        if ($user) {
+            if ($user->isInactive()) {
+                return response()->json(['message' => 'Compte désactivé. Contactez votre administrateur.'], Response::HTTP_FORBIDDEN);
+            }
+            $user->forceFill(array_filter([
+                'firebase_uid' => $user->firebase_uid ? null : $firebaseUid,
+                'google_id' => $user->google_id ? null : $googleId,
+                'avatar' => $user->avatar ? null : ($claims['picture'] ?? null),
+                'phone' => $user->phone ? null : ($data['phone'] ?? null),
+            ]))->save();
+        } else {
+            $user = User::create([
+                'name' => $claims['name'] ?? explode('@', $email)[0],
+                'email' => $email,
+                'password' => Hash::make(\Illuminate\Support\Str::random(32)),
+                'phone' => $data['phone'] ?? null,
+                'role' => 'user',
+                'google_id' => $googleId,
+                'firebase_uid' => $firebaseUid,
+                'avatar' => $claims['picture'] ?? null,
+            ]);
+            $status = Response::HTTP_CREATED;
         }
 
         return $this->issueSession($user, $status);

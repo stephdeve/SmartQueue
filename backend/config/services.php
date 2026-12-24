@@ -38,8 +38,12 @@ return [
     // Firebase Cloud Messaging (FCM HTTP v1). Doit être lu ici afin que la valeur
     // soit disponible après `php artisan config:cache` (les appels env() directs
     // hors fichiers de config retournent null une fois la config mise en cache).
+    // Firebase : compte de service (envoi FCM, suppression des comptes Firebase
+    // Authentication) et projet dont l'API accepte les ID tokens (connexion Google).
+    // project_id vide : celui du compte de service.
     'firebase' => [
         'service_account_json' => env('FIREBASE_SERVICE_ACCOUNT_JSON'),
+        'project_id' => env('FIREBASE_PROJECT_ID'),
     ],
 
     // Interrupteur des SMS (payants) : coupés tant que SMS_ENABLED n'est pas à true.

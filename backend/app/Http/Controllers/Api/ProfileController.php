@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Ticket;
 use App\Services\TicketService;
+use App\Jobs\DeleteFirebaseUser;
 use App\Jobs\RevokeAppleToken;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -98,7 +99,7 @@ class ProfileController extends Controller
         $request->validate(['password' => ['nullable', 'string']]);
 
         // Compte créé avec Google ou Apple : pas de mot de passe connu de l'usager
-        if (empty($user->google_id) && empty($user->apple_id) && !Hash::check((string) $request->input('password'), (string) $user->password)) {
+        if (empty($user->google_id) && empty($user->apple_id) && empty($user->firebase_uid) && !Hash::check((string) $request->input('password'), (string) $user->password)) {
             return response()->json(['message' => 'Mot de passe incorrect.'], 422);
         }
 
@@ -114,8 +115,9 @@ class ProfileController extends Controller
                 }
             });
 
-        // Jeton Apple lu avant la suppression de la ligne
+        // Jeton Apple et compte Firebase lus avant la suppression de la ligne
         $appleToken = $user->apple_token;
+        $firebaseUid = $user->firebase_uid;
 
         DB::transaction(function () use ($user) {
             $user->tokens()->delete();
@@ -126,6 +128,11 @@ class ProfileController extends Controller
         // Révocation de l'accès « Se connecter avec Apple » (exigence App Store)
         if (is_array($appleToken) && !empty($appleToken['refresh_token']) && !empty($appleToken['client_id'])) {
             RevokeAppleToken::dispatch((string) $appleToken['client_id'], (string) $appleToken['refresh_token']);
+        }
+
+        // Compte Firebase Authentication (nom, e-mail, photo) supprimé lui aussi
+        if (!empty($firebaseUid)) {
+            DeleteFirebaseUser::dispatch((string) $firebaseUid);
         }
 
         return response()->json(['message' => 'Votre compte a été supprimé.']);

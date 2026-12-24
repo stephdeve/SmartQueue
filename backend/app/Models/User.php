@@ -36,6 +36,8 @@ class User extends Authenticatable
         'avatar',
         // Connexion avec Apple (identifiant stable chez Apple)
         'apple_id',
+        // Connexion Google par Firebase Authentication (uid du projet Firebase)
+        'firebase_uid',
     ];
 
     /**
@@ -49,6 +51,7 @@ class User extends Authenticatable
         'google_id',
         'apple_id',
         'apple_token',
+        'firebase_uid',
         'stats_data',
     ];
 
