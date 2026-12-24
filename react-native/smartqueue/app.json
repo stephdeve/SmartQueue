@@ -102,8 +102,9 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "98fefa8b-21f5-46ac-8ab6-822ed9af519d"
+        "projectId": "c01e3c7b-bdb9-4b03-9d69-74e3fe277735"
       }
-    }
+    },
+    "owner": "stephdev17"
   }
 }

@@ -289,11 +289,11 @@ Profils de `eas.json` : `development` (APK client de développement), `preview`
 (APK installable), `production` (AAB Play Store, build iOS App Store). L'URL de
 l'API (`EXPO_PUBLIC_API_URL`) est fixée dans `eas.json` ; jamais `localhost`.
 
-1. `npm i -g eas-cli`, puis `eas login` avec votre compte Expo. Le projet est déjà
-   lié (`extra.eas.projectId` dans `app.json`). Si `eas build` répond que vous n'y
-   avez pas accès (projet créé avec un autre compte), retirer le bloc
-   `"eas": { "projectId": … }` d'`app.json`, lancer `eas init` pour créer le projet
-   sous votre compte, puis committer le nouvel identifiant.
+1. `npx eas-cli login` avec votre compte Expo (`stephdev17`). Le projet EAS est
+   `@stephdev17/smartqueue` (`extra.eas.projectId` et `owner` dans `app.json`). Il
+   remplace l'ancien projet `98fefa8b…`, créé avec un autre compte et inaccessible
+   au vôtre. Pour le recréer un jour : retirer `projectId` d'`app.json`, lancer
+   `eas init`, puis committer le nouvel identifiant.
 2. Variables par environnement (expo.dev → projet → **Environment variables**, ou CLI),
    pour `development`, `preview` et `production` :
 
