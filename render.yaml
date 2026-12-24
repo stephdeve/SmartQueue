@@ -1,12 +1,18 @@
 # Blueprint Render — API SmartQ (https://render.com/docs/blueprint-spec)
 #
-# Un seul service web gratuit (750 h/mois couvrent un service allumé en continu) :
-# Apache + Laravel, worker de file, planificateur et WebSocket (Reverb) dans le
-# même conteneur (backend/docker/start.sh). Anti-veille : UptimeRobot sur /up
-# toutes les 5 minutes (voir docs/MISE-EN-PRODUCTION.md).
+# Un seul service web gratuit : Apache + Laravel, worker de file, planificateur et
+# WebSocket (Reverb) dans le même conteneur, surveillés par supervisord
+# (backend/docker/start.sh, backend/docker/supervisord.conf). Base et fichiers :
+# Supabase (rien n'est gardé sur le disque du conteneur, effacé à chaque redémarrage).
+#
+# Plan gratuit : 750 h d'instance par mois et par espace de travail (un seul service
+# allumé en continu), mise en veille après 15 min sans trafic entrant, 0,1 CPU et
+# 512 Mo. Un moniteur externe (UptimeRobot sur /up) limite les mises en veille sans
+# les empêcher à coup sûr : voir docs/DEPLOIEMENT-RENDER.md.
 #
 # Valeurs `sync: false` : secrets à saisir dans le tableau de bord Render, jamais
-# dans Git. Render les demande à la création du Blueprint.
+# dans Git. Render ne les demande qu'à la création du Blueprint ; une variable
+# ajoutée ensuite se saisit à la main (docs/VARIABLES-ENVIRONNEMENT-RENDER.md).
 services:
   - type: web
     name: smartq-api
@@ -14,12 +20,21 @@ services:
     plan: free
     region: frankfurt
     branch: main
+    autoDeployTrigger: commit   # chaque commit sur main déclenche un déploiement
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
-    buildFilter:
+    buildFilter:                # chemins relatifs à la racine du dépôt
       paths:
         - backend/**
+      ignoredPaths:             # minutes de build comptées sur le plan gratuit
+        - backend/tests/**
+        - backend/**/*.md
+    # Laravel répond 200 sur /up dès que l'application démarre. Un déploiement
+    # dont /up ne répond pas en 15 min est annulé (l'ancienne instance continue).
     healthCheckPath: /up
+    # Arrêt : SIGTERM, puis SIGKILL après ce délai. Le worker de file finit son job
+    # en cours (60 s au plus, voir backend/docker/supervisord.conf).
+    maxShutdownDelaySeconds: 90
     envVars:
       # ── Application ──────────────────────────────────────────────────────
       - key: APP_NAME
@@ -62,7 +77,7 @@ services:
         value: database
       - key: SESSION_DRIVER     # l'API utilise des jetons Bearer, pas de session
         value: cookie
-      - key: RUN_MIGRATIONS
+      - key: RUN_MIGRATIONS     # migrate --force sous verrou, avant d'ouvrir le port
         value: "true"
       - key: RUN_QUEUE_WORKER
         value: "true"
@@ -88,6 +103,11 @@ services:
         value: http
       - key: REVERB_SERVER_PORT
         value: "8081"
+      # Chaque WebSocket occupe un processus Apache (80 au plus, mpm.conf) : 40
+      # sockets au plus en laissent 40 à l'API. Au-delà, Reverb refuse (code 4004)
+      # et l'app comme le web continuent par rafraîchissement périodique.
+      - key: REVERB_APP_MAX_CONNECTIONS
+        value: "40"
 
       # ── Fichiers : Supabase Storage (S3) ──────────────────────────────────
       - key: FILESYSTEM_DISK
@@ -98,10 +118,8 @@ services:
         sync: false
       - key: AWS_DEFAULT_REGION
         value: eu-central-1
-      - key: AWS_BUCKET         # bucket public (sons d'alerte)
+      - key: AWS_BUCKET         # bucket public (sons d'alerte des services)
         value: smartq-public
-      - key: AWS_PRIVATE_BUCKET # bucket privé (exports)
-        value: smartq-private
       - key: AWS_ENDPOINT       # https://<ref>.storage.supabase.co/storage/v1/s3
         sync: false
       - key: AWS_URL            # https://<ref>.supabase.co/storage/v1/object/public/smartq-public
