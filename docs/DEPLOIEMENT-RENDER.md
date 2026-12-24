@@ -9,7 +9,7 @@ consoles (Supabase, Firebase, Apple, stores) dans
 
 ## 1. Architecture
 
-Un seul service web gratuit (`smartq-api`, Docker, Francfort) :
+Un seul service web gratuit (`smartq-api-bj`, Docker, Francfort) :
 
 ```
 Clients (web, app)
@@ -92,7 +92,7 @@ d'Apache.
 
 ## 3. Première mise en ligne
 
-1. **Supabase** (MISE-EN-PRODUCTION.md, section 1) : projet à Francfort, URL du
+1. **Supabase** (MISE-EN-PRODUCTION.md, section 1) : projet en Irlande (`eu-west-1`), URL du
    *Session pooler*, bucket public `smartq-public`, clé S3.
 2. **Render** → **New** → **Blueprint** → choisir le dépôt. Render lit `render.yaml`
    et demande chaque valeur `sync: false` (voir le document des variables). Le
@@ -174,12 +174,12 @@ d'Apache.
   `/app/` (`mod_proxy_wstunnel`, en-têtes `Upgrade` et `Connection` transmis) ;
   l'API serveur de Reverb (`/apps/…`) n'est pas relayée.
 - Render termine le TLS : les clients se connectent à
-  `wss://smartq-api.onrender.com/app/<REVERB_APP_KEY>`. Laravel joint Reverb en local
+  `wss://smartq-api-bj.onrender.com/app/<REVERB_APP_KEY>`. Laravel joint Reverb en local
   (`REVERB_HOST=127.0.0.1`, `REVERB_PORT=8081`, `REVERB_SCHEME=http`).
 - Canaux : tous privés ou de présence, autorisés par `/api/broadcasting/auth`
   (jeton Sanctum) ; aucun canal public.
 - Clients :
-  - web (`frontend/src/api/echo.ts`) : `VITE_REVERB_HOST=smartq-api.onrender.com`,
+  - web (`frontend/src/api/echo.ts`) : `VITE_REVERB_HOST=smartq-api-bj.onrender.com`,
     `VITE_REVERB_PORT=443`, `VITE_REVERB_SCHEME=https`, `VITE_REVERB_APP_KEY` ;
   - mobile (`src/api/realtime.ts`) : même hôte que l'API, en `wss`.
 - **Capacité** : avec mod_php, chaque WebSocket ouverte occupe un processus Apache,
@@ -306,7 +306,7 @@ jour) :
 ## 12. Vérifications après un déploiement
 
 ```bash
-API=https://smartq-api.onrender.com
+API=https://smartq-api-bj.onrender.com
 
 curl -i $API/up                    # 200
 curl -s $API/api/config            # {"sms_available":false, …}

@@ -182,7 +182,7 @@ tous corrigés puis vérifiés à nouveau :
 
 **Supabase**
 
-1. Projet à Francfort ; noter l'URL du *Session pooler* (port 5432) pour `DB_URL`.
+1. Projet en Irlande (`eu-west-1`) ; noter l'URL du *Session pooler* (port 5432) pour `DB_URL`.
 2. Storage :
    - créer le bucket **`smartq-public`** en « Public » ;
    - ne pas créer de bucket privé tant qu'aucun code ne l'utilise ;
@@ -206,7 +206,7 @@ tous corrigés puis vérifiés à nouveau :
 
 **UptimeRobot**
 
-1. Sonde HTTP sur `https://smartq-api.onrender.com/up`, toutes les 5 minutes.
+1. Sonde HTTP sur `https://smartq-api-bj.onrender.com/up`, toutes les 5 minutes.
 2. Alerte par e-mail.
 
 **Google Cloud (Gmail)**

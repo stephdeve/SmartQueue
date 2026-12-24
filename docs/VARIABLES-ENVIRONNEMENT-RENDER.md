@@ -1,6 +1,6 @@
 # Variables d'environnement de l'API sur Render
 
-Référence de chaque variable lue par l'API en production (service `smartq-api`,
+Référence de chaque variable lue par l'API en production (service `smartq-api-bj`,
 `render.yaml`). Le déploiement lui-même est décrit dans
 [DEPLOIEMENT-RENDER.md](DEPLOIEMENT-RENDER.md).
 
@@ -11,7 +11,7 @@ Référence de chaque variable lue par l'API en production (service `smartq-api`
   fichier, pas dans le tableau de bord (la synchronisation suivante les écraserait).
 - **Secrets** (`sync: false`) : jamais dans Git. Render les demande **une seule
   fois**, à la création du Blueprint. Ensuite, ou pour une variable ajoutée plus tard :
-  tableau de bord → service `smartq-api` → **Environment** → **Edit** → saisir la
+  tableau de bord → service `smartq-api-bj` → **Environment** → **Edit** → saisir la
   valeur → **Save, rebuild, and deploy** (ou **Save and deploy**). Les valeurs sur
   plusieurs lignes (JSON du compte de service, clé `.p8`) se collent telles quelles.
 - **Fournies par Render**, à ne pas définir : `PORT` (10000), `RENDER`,
@@ -30,7 +30,7 @@ jamais publier ni coller dans un ticket.
 | `APP_ENV` | `production` : erreurs masquées, CORS restreint, commandes destructrices de la base refusées | oui | non | `production` | `render.yaml` |
 | `APP_DEBUG` | Détail des erreurs. **Toujours `false`** en production | oui | non | `false` | `render.yaml` |
 | `APP_KEY` | Clé de chiffrement de Laravel. La changer rend illisibles les données chiffrées : pour la remplacer, mettre l'ancienne dans `APP_PREVIOUS_KEYS` | oui | **oui** | En local, dans `backend/` : `php artisan key:generate --show` | secret |
-| `APP_URL` | Adresse publique de l'API (liens générés) | oui | non | `https://smartq-api.onrender.com` (adresse donnée par Render) | secret (`sync: false`) |
+| `APP_URL` | Adresse publique de l'API (liens générés) | oui | non | `https://smartq-api-bj.onrender.com` (adresse donnée par Render) | secret (`sync: false`) |
 | `FRONTEND_URL` | Site web : lien des e-mails « mot de passe oublié », origine CORS par défaut | oui | non | URL du projet Vercel | secret (`sync: false`) |
 | `CORS_ALLOWED_ORIGINS` | Origines web autorisées, séparées par des virgules, sans `/` final. Vide : `FRONTEND_URL` seul. Jamais `*` | non | non | URL(s) du site | secret (`sync: false`) |
 | `APP_TIMEZONE` | Fuseau des horaires d'ouverture | oui | non | `Africa/Porto-Novo` | `render.yaml` |
@@ -85,7 +85,7 @@ conteneur au démarrage, avec un message explicite.
 | `FILESYSTEM_DISK` | Disque par défaut | oui | non | `s3` | `render.yaml` |
 | `AWS_ACCESS_KEY_ID` | Clé d'accès S3 | oui | **oui** | Supabase → **Storage** → **Settings** → **S3 Connection** → **New access key** | secret |
 | `AWS_SECRET_ACCESS_KEY` | Secret de la clé S3. Accès complet à tous les buckets, RLS ignorée : serveur seulement | oui | **oui** | idem (affiché une seule fois) | secret |
-| `AWS_DEFAULT_REGION` | Région de signature : celle indiquée sur la page S3 Connection | oui | non | `eu-central-1` (projet à Francfort) | `render.yaml` |
+| `AWS_DEFAULT_REGION` | Région de signature : celle indiquée sur la page S3 Connection | oui | non | `eu-west-1` (projet à Francfort) | `render.yaml` |
 | `AWS_BUCKET` | Bucket **public** des sons d'alerte | oui | non | `smartq-public`, créé « Public » dans Supabase | `render.yaml` |
 | `AWS_ENDPOINT` | Point d'accès S3 | oui | non | `https://<ref>.storage.supabase.co/storage/v1/s3` (page S3 Connection) | secret (`sync: false`) |
 | `AWS_URL` | Base des URL publiques des fichiers | oui | non | `https://<ref>.supabase.co/storage/v1/object/public/smartq-public` | secret (`sync: false`) |
