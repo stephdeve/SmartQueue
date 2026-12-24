@@ -109,6 +109,16 @@ d'Apache.
 - Chaque commit sur `main` qui touche `backend/` (hors `backend/tests/` et
   fichiers `.md`) déclenche une construction (`autoDeployTrigger: commit`,
   `buildFilter`). Un commit qui ne touche que le web ou l'app ne reconstruit rien.
+- **Variables et réglages** : les changer dans le tableau de bord (service →
+  **Environment**, puis **Save, rebuild, and deploy**) et reporter le réglage dans
+  `render.yaml`, qui sert de référence. Une variable modifiée ne s'applique qu'au
+  déploiement suivant ; sans commit dans `backend/`, **Manual Deploy** →
+  **Deploy latest commit**.
+- **Blueprint en pause** (`autoSync` désactivé). Son plan propose de créer un second
+  service, `smartq-api-bj-6x1k-6x1k` : le CLI de Render ajoute un suffixe à chaque
+  service qu'il crée, et le Blueprint ne rattache pas le service existant. Ne jamais
+  approuver une synchronisation qui contient `CreateService`, ni réactiver la
+  synchronisation automatique.
 - **Sans coupure** : la nouvelle instance démarre pendant que l'ancienne sert
   toujours. Render bascule le trafic quand `/up` répond, puis arrête l'ancienne
   environ une minute plus tard. Pendant ce chevauchement :

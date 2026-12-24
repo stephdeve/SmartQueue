@@ -90,8 +90,11 @@ du plan gratuit) : [DEPLOIEMENT-RENDER.md](DEPLOIEMENT-RENDER.md). Chaque variab
    `https://<api>/api/config` renvoie `"sms_available": false`.
 5. **Adresse de l'API** : `https://smartq-api-bj-6x1k.onrender.com`, inscrite dans l'app
    (`eas.json`, `src/config/server.ts`) et dans l'exemple du site. Le service s'appelle
-   `smartq-api-bj-6x1k` : le CLI de Render a ajouté le suffixe à la création. Ne pas
-   renommer le service dans `render.yaml` : le Blueprint en créerait un second. Si
+   `smartq-api-bj-6x1k` : le CLI de Render a ajouté le suffixe à la création. La
+   synchronisation du Blueprint est en pause : son plan propose de créer un second
+   service (`smartq-api-bj-6x1k-6x1k`), même avec le nom exact dans `render.yaml`.
+   Ne jamais approuver un plan qui contient `CreateService` (voir DEPLOIEMENT-RENDER.md,
+   section 4). Si
    l'adresse change un jour, la reporter dans `APP_URL`, dans `EXPO_PUBLIC_API_URL`
    (`eas.json`), dans `src/config/server.ts` et dans `VITE_API_BASE_URL` /
    `VITE_REVERB_HOST` (Vercel).
