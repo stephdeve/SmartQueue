@@ -1,0 +1,33 @@
+#!/bin/bash
+# Écouteur d'événements supervisord (PROCESS_STATE_FATAL).
+#
+# Un programme passe en FATAL quand il échoue dès son démarrage, relances
+# comprises (configuration invalide, port déjà pris, base injoignable…). Plutôt
+# que de laisser Apache répondre sans lui, on arrête tout le conteneur : start.sh
+# sort alors en erreur, Render le signale et relance l'instance (ou annule le
+# déploiement, l'ancienne instance continuant de servir).
+#
+# Protocole : https://supervisord.org/events.html (READY, en-tête, charge utile,
+# RESULT). La sortie standard sert au protocole : messages sur la sortie d'erreur.
+set -u
+
+printf 'READY\n'
+while IFS= read -r header; do
+  len="${header##*len:}"
+  len="${len%% *}"
+  payload=""
+  if [ "${len:-0}" -gt 0 ]; then
+    IFS= read -r -N "$len" payload || true
+  fi
+
+  name="${payload#*processname:}"
+  name="${name%% *}"
+  echo "[supervisor] ${name} en échec (FATAL) : arrêt du conteneur" >&2
+
+  # Repère lu par start.sh pour sortir avec un code d'erreur
+  : > /tmp/smartq-fatal
+  kill -TERM "$(cat /tmp/supervisord.pid)" 2>/dev/null || kill -TERM "$PPID"
+
+  printf 'RESULT 2\nOK'
+  printf 'READY\n'
+done

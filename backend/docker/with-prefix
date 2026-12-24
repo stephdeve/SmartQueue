@@ -1,0 +1,12 @@
+#!/bin/bash
+# Usage : with-prefix NOM commande [arguments…]
+#
+# Préfixe chaque ligne de sortie (standard et erreur) de la commande par [NOM],
+# pour distinguer les programmes dans les journaux Render, puis la remplace (exec) :
+# supervisord surveille et signale directement la commande, pas un shell
+# intermédiaire. sed -u : ligne par ligne, sans tampon.
+set -eu
+name="$1"
+shift
+exec > >(exec sed -u "s/^/[${name}] /") 2>&1
+exec "$@"
