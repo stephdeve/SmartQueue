@@ -1,0 +1,96 @@
+# Fiche Play Store de SmartQ
+
+Textes à coller dans la Play Console : **Accroître le nombre d'utilisateurs → Présence
+sur le Play Store → Fiche principale**. Ils ne décrivent que des fonctions présentes
+dans l'app. Les limites de Google sont indiquées entre parenthèses.
+
+## Nom de l'application (30 caractères)
+
+```
+SmartQ
+```
+
+## Description courte (80 caractères)
+
+```
+Prenez votre ticket depuis votre téléphone et suivez la file en temps réel.
+```
+
+## Description complète (4 000 caractères)
+
+```
+SmartQ remplace la file d'attente physique par un ticket sur votre téléphone. Vous rejoignez la file d'un guichet, vous suivez votre position en direct, et vous êtes prévenu quand il est temps de vous présenter.
+
+PRENDRE UN TICKET
+• Scannez le QR code affiché par l'établissement, ou choisissez un établissement et l'un de ses services dans l'app.
+• Votre ticket numérique s'affiche aussitôt, avec votre position dans la file et l'attente estimée.
+
+SUIVRE LA FILE EN TEMPS RÉEL
+• Votre position se met à jour en direct, sans recharger l'écran.
+• Une notification vous prévient quand votre tour arrive.
+• Arrivé au guichet avant d'être appelé ? Indiquez « Je suis déjà là ».
+• Vous avez manqué votre appel ? Demandez une seconde chance.
+
+TROUVER LE BON ÉTABLISSEMENT ET LE BON MOMENT
+• La carte affiche les établissements proches de vous.
+• L'affluence du service indique les heures les plus chargées, d'après les 30 derniers jours.
+• Ajoutez vos établissements en favoris et consultez les avis des usagers.
+• Retrouvez vos tickets passés dans l'historique.
+
+POUR LES ÉTABLISSEMENTS
+Les agents appellent le ticket suivant depuis l'app, gèrent les absents et les passages prioritaires, et suivent les statistiques de leur service.
+
+VOTRE COMPTE
+• Inscription par e-mail, ou connexion avec votre compte Google.
+• Votre position n'est utilisée que lorsque l'app est ouverte, pour afficher les établissements proches.
+• Vous pouvez supprimer votre compte à tout moment depuis l'app (Profil → Informations personnelles) ou depuis le site.
+
+SmartQ est en version bêta : vos retours nous aident à l'améliorer.
+```
+
+## Notes de version (500 caractères)
+
+```
+Première version bêta de SmartQ : ticket par QR code, suivi de la file en temps réel, notifications, carte des établissements, connexion Google, suppression du compte dans l'app.
+```
+
+## Coordonnées et liens
+
+| Champ | Valeur |
+|---|---|
+| Catégorie | Productivité |
+| Adresse e-mail de contact | votre adresse de contact (la même que `VITE_CONTACT_EMAIL` sur Vercel) |
+| Site web | `https://smartq.cunafrik.com` |
+| Règles de confidentialité | `https://smartq.cunafrik.com/confidentialite` |
+| Suppression du compte (Contenu de l'application → Suppression des données) | `https://smartq.cunafrik.com/suppression-compte` |
+
+## Éléments graphiques
+
+| Élément | Format exigé |
+|---|---|
+| Icône | 512 × 512 px, PNG 32 bits, 1 Mo au plus |
+| Image de présentation | 1 024 × 500 px, JPEG ou PNG 24 bits (sans transparence) |
+| Captures d'écran de téléphone | au moins 2, au plus 8 ; JPEG ou PNG 24 bits ; côté court de 320 px au moins, côté long de 3 840 px au plus, rapport 16:9 ou 9:16 |
+
+Captures conseillées : le ticket en direct, le scan du QR code, la carte des
+établissements, la fiche d'un service avec son affluence, l'écran de l'agent.
+Elles doivent montrer de vraies données : prendre les captures une fois qu'un
+établissement réel est configuré.
+
+## Accès à l'application (Contenu de l'application)
+
+Google demande comment ses testeurs entrent dans l'app. Choisir « Tout ou partie
+des fonctionnalités sont soumises à des restrictions », puis fournir :
+
+- un compte usager de démonstration (e-mail et mot de passe), créé par l'inscription
+  normale de l'app sur la production ;
+- le parcours : « Se connecter avec ce compte → onglet Accueil → choisir
+  l'établissement <nom> → service <nom> → Prendre un ticket. Le QR code du service
+  est aussi joint en image. »
+
+Ne jamais donner de compte agent ou administrateur.
+
+## Autres déclarations
+
+Voir docs/MISE-EN-PRODUCTION.md, section 10 : sécurité des données (tableau prêt),
+annonces (non), questionnaire de classification IARC, public cible.
