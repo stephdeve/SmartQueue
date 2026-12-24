@@ -1,6 +1,6 @@
 # Variables d'environnement de l'API sur Render
 
-Référence de chaque variable lue par l'API en production (service `smartq-api-bj`,
+Référence de chaque variable lue par l'API en production (service `smartq-api-bj-6x1k`,
 `render.yaml`). Le déploiement lui-même est décrit dans
 [DEPLOIEMENT-RENDER.md](DEPLOIEMENT-RENDER.md).
 
@@ -11,7 +11,7 @@ Référence de chaque variable lue par l'API en production (service `smartq-api-
   fichier, pas dans le tableau de bord (la synchronisation suivante les écraserait).
 - **Secrets** (`sync: false`) : jamais dans Git. Render les demande **une seule
   fois**, à la création du Blueprint. Ensuite, ou pour une variable ajoutée plus tard :
-  tableau de bord → service `smartq-api-bj` → **Environment** → **Edit** → saisir la
+  tableau de bord → service `smartq-api-bj-6x1k` → **Environment** → **Edit** → saisir la
   valeur → **Save, rebuild, and deploy** (ou **Save and deploy**). Les valeurs sur
   plusieurs lignes (JSON du compte de service, clé `.p8`) se collent telles quelles.
 - **Fournies par Render**, à ne pas définir : `PORT` (10000), `RENDER`,
@@ -30,7 +30,7 @@ jamais publier ni coller dans un ticket.
 | `APP_ENV` | `production` : erreurs masquées, CORS restreint, commandes destructrices de la base refusées | oui | non | `production` | `render.yaml` |
 | `APP_DEBUG` | Détail des erreurs. **Toujours `false`** en production | oui | non | `false` | `render.yaml` |
 | `APP_KEY` | Clé de chiffrement de Laravel. La changer rend illisibles les données chiffrées : pour la remplacer, mettre l'ancienne dans `APP_PREVIOUS_KEYS` | oui | **oui** | En local, dans `backend/` : `php artisan key:generate --show` | secret |
-| `APP_URL` | Adresse publique de l'API (liens générés) | oui | non | `https://smartq-api-bj.onrender.com` (adresse donnée par Render) | secret (`sync: false`) |
+| `APP_URL` | Adresse publique de l'API (liens générés) | oui | non | `https://smartq-api-bj-6x1k.onrender.com` (adresse donnée par Render) | secret (`sync: false`) |
 | `FRONTEND_URL` | Site web : lien des e-mails « mot de passe oublié », origine CORS par défaut | oui | non | URL du projet Vercel | secret (`sync: false`) |
 | `CORS_ALLOWED_ORIGINS` | Origines web autorisées, séparées par des virgules, sans `/` final. Vide : `FRONTEND_URL` seul. Jamais `*` | non | non | URL(s) du site | secret (`sync: false`) |
 | `APP_TIMEZONE` | Fuseau des horaires d'ouverture | oui | non | `Africa/Porto-Novo` | `render.yaml` |

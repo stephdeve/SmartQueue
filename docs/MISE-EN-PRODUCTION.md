@@ -71,7 +71,7 @@ du plan gratuit) : [DEPLOIEMENT-RENDER.md](DEPLOIEMENT-RENDER.md). Chaque variab
 | Variable | Valeur |
 |---|---|
 | `APP_KEY` | sortie de `php artisan key:generate --show` (en local, dans `backend/`) |
-| `APP_URL` | `https://smartq-api-bj.onrender.com` (voir l'étape 5) |
+| `APP_URL` | `https://smartq-api-bj-6x1k.onrender.com` (voir l'étape 5) |
 | `FRONTEND_URL` | URL du site web (liens des e-mails) |
 | `CORS_ALLOWED_ORIGINS` | URL du site web, sans `/` final ; plusieurs séparées par des virgules. Vide en production : seul `FRONTEND_URL` est admis, jamais `*` |
 | `DB_URL` | section 1, étape 2 |
@@ -88,11 +88,13 @@ du plan gratuit) : [DEPLOIEMENT-RENDER.md](DEPLOIEMENT-RENDER.md). Chaque variab
    Apache, le worker, le planificateur et Reverb.
 4. Vérifier après le déploiement : `https://<api>/up` répond 200 et
    `https://<api>/api/config` renvoie `"sms_available": false`.
-5. **Adresse de l'API** : `https://smartq-api-bj.onrender.com`, inscrite dans l'app
-   (`eas.json`, `src/config/server.ts`) et dans l'exemple du site. Render la donne si
-   le nom `smartq-api-bj` est libre à la création. S'il ajoute un suffixe, reporter
-   l'adresse obtenue dans `APP_URL`, dans `EXPO_PUBLIC_API_URL` (`eas.json`), dans
-   `src/config/server.ts` et dans `VITE_API_BASE_URL` / `VITE_REVERB_HOST` (Vercel).
+5. **Adresse de l'API** : `https://smartq-api-bj-6x1k.onrender.com`, inscrite dans l'app
+   (`eas.json`, `src/config/server.ts`) et dans l'exemple du site. Le service s'appelle
+   `smartq-api-bj-6x1k` : le CLI de Render a ajouté le suffixe à la création. Ne pas
+   renommer le service dans `render.yaml` : le Blueprint en créerait un second. Si
+   l'adresse change un jour, la reporter dans `APP_URL`, dans `EXPO_PUBLIC_API_URL`
+   (`eas.json`), dans `src/config/server.ts` et dans `VITE_API_BASE_URL` /
+   `VITE_REVERB_HOST` (Vercel).
 
 Limites du plan gratuit : le service s'endort après 15 minutes sans requête et met
 environ une minute à se réveiller ; UptimeRobot l'en empêche (section 12). Le disque
@@ -253,7 +255,7 @@ Variables du projet Vercel (voir `frontend/.env.example`), puis redéployer :
 |---|---|
 | `VITE_API_BASE_URL` | URL de l'API, sans `/api` |
 | `VITE_REVERB_APP_KEY` | même valeur que `REVERB_APP_KEY` sur Render |
-| `VITE_REVERB_HOST` | hôte de l'API, par exemple `smartq-api-bj.onrender.com` |
+| `VITE_REVERB_HOST` | hôte de l'API, par exemple `smartq-api-bj-6x1k.onrender.com` |
 | `VITE_REVERB_PORT` / `VITE_REVERB_SCHEME` | `443` / `https` |
 | `VITE_LEGAL_PUBLISHER` | votre nom (éditeur de SmartQ), affiché dans la politique de confidentialité |
 | `VITE_CONTACT_EMAIL` | votre adresse Gmail de contact ; sans elle, les pages légales n'affichent aucun contact |
@@ -431,7 +433,7 @@ done
    fichiers du projet `smartqueue-919a1` n'entrent pas dans Git, et leurs clés sont
    restreintes (section 6, étape 4).
 5. **E-mails** : expédiés depuis votre adresse Gmail par l'API Gmail (section 4).
-6. **URL de l'API** : `https://smartq-api-bj.onrender.com`.
+6. **URL de l'API** : `https://smartq-api-bj-6x1k.onrender.com`.
 7. **Éditeur et contact des pages légales** : votre nom et votre adresse Gmail, dans
    les variables Vercel (section 8).
 
@@ -447,7 +449,7 @@ done
    carte affiche l'attribution OpenStreetMap, exigée par la licence.
 10. **Adresse de l'API** : `smartq-api.onrender.com` appartient à un autre compte
     Render ; l'app l'aurait appelé avec les mots de passe des usagers. Le service
-    s'appelle `smartq-api-bj` (`https://smartq-api-bj.onrender.com`).
+    s'appelle `smartq-api-bj-6x1k` (`https://smartq-api-bj-6x1k.onrender.com`).
 11. **Render** : un espace de travail réservé à SmartQ, pour que ses 750 heures
     gratuites par mois ne soient pas partagées avec d'autres services. L'ancien
     service « SmartQueue » (Oregon, jamais démarré, sans données) est supprimé.

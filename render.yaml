@@ -15,7 +15,9 @@
 # ajoutée ensuite se saisit à la main (docs/VARIABLES-ENVIRONNEMENT-RENDER.md).
 services:
   - type: web
-    name: smartq-api-bj        # adresse : https://smartq-api-bj.onrender.com
+    # Nom exact du service créé par le Blueprint (le CLI de Render a ajouté le suffixe) :
+    # le changer ferait créer un second service.
+    name: smartq-api-bj-6x1k   # https://smartq-api-bj-6x1k.onrender.com
     runtime: docker
     plan: free
     region: frankfurt          # région Render la plus proche de Supabase (Irlande)
@@ -45,7 +47,7 @@ services:
         value: "false"
       - key: APP_KEY            # php artisan key:generate --show
         sync: false
-      - key: APP_URL            # https://smartq-api-bj.onrender.com (URL du service)
+      - key: APP_URL            # https://smartq-api-bj-6x1k.onrender.com (URL du service)
         sync: false
       - key: FRONTEND_URL       # URL du web (liens « mot de passe oublié »)
         sync: false

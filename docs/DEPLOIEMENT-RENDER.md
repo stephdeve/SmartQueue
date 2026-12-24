@@ -9,7 +9,7 @@ consoles (Supabase, Firebase, Apple, stores) dans
 
 ## 1. Architecture
 
-Un seul service web gratuit (`smartq-api-bj`, Docker, Francfort) :
+Un seul service web gratuit (`smartq-api-bj-6x1k`, Docker, Francfort) :
 
 ```
 Clients (web, app)
@@ -176,12 +176,12 @@ d'Apache.
   `/app/` (`mod_proxy_wstunnel`, en-têtes `Upgrade` et `Connection` transmis) ;
   l'API serveur de Reverb (`/apps/…`) n'est pas relayée.
 - Render termine le TLS : les clients se connectent à
-  `wss://smartq-api-bj.onrender.com/app/<REVERB_APP_KEY>`. Laravel joint Reverb en local
+  `wss://smartq-api-bj-6x1k.onrender.com/app/<REVERB_APP_KEY>`. Laravel joint Reverb en local
   (`REVERB_HOST=127.0.0.1`, `REVERB_PORT=8081`, `REVERB_SCHEME=http`).
 - Canaux : tous privés ou de présence, autorisés par `/api/broadcasting/auth`
   (jeton Sanctum) ; aucun canal public.
 - Clients :
-  - web (`frontend/src/api/echo.ts`) : `VITE_REVERB_HOST=smartq-api-bj.onrender.com`,
+  - web (`frontend/src/api/echo.ts`) : `VITE_REVERB_HOST=smartq-api-bj-6x1k.onrender.com`,
     `VITE_REVERB_PORT=443`, `VITE_REVERB_SCHEME=https`, `VITE_REVERB_APP_KEY` ;
   - mobile (`src/api/realtime.ts`) : même hôte que l'API, en `wss`.
 - **Capacité** : avec mod_php, chaque WebSocket ouverte occupe un processus Apache,
@@ -308,7 +308,7 @@ jour) :
 ## 12. Vérifications après un déploiement
 
 ```bash
-API=https://smartq-api-bj.onrender.com
+API=https://smartq-api-bj-6x1k.onrender.com
 
 curl -i $API/up                    # 200
 curl -s $API/api/config            # {"sms_available":false, …}

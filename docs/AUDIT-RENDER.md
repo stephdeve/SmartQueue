@@ -207,7 +207,7 @@ tous corrigés puis vérifiés à nouveau :
 
 **UptimeRobot**
 
-1. Sonde HTTP sur `https://smartq-api-bj.onrender.com/up`, toutes les 5 minutes.
+1. Sonde HTTP sur `https://smartq-api-bj-6x1k.onrender.com/up`, toutes les 5 minutes.
 2. Alerte par e-mail.
 
 **Google Cloud (Gmail)**
