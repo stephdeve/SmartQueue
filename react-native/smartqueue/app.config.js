@@ -31,17 +31,65 @@ const firebaseEnabled =
       ? hasAndroidFirebase
       : hasAndroidFirebase || hasIosFirebase;
 
-// Connexion Google native : identifiants OAuth publics (pas des secrets).
-// L'ID token demandé a pour audience le client Web, à déclarer dans
-// GOOGLE_CLIENT_IDS côté API. Le schéma d'URL iOS est le client iOS inversé.
+// Connexion Google : identifiants OAuth publics (pas des secrets), créés par
+// Firebase quand le fournisseur Google est activé dans Authentication. Le client
+// Web est dans google-services.json (client_type 3), le client iOS dans
+// GoogleService-Info.plist (CLIENT_ID). L'ID token Google doit avoir pour
+// audience le client Web du projet Firebase, sinon Firebase le refuse.
+// Une variable EXPO_PUBLIC_GOOGLE_* garde la priorité ; les dernières valeurs
+// sont celles de l'ancien projet, pour un build sans fichier Firebase.
+function readFirebaseFile(file) {
+  try {
+    return fs.readFileSync(path.resolve(__dirname, file), 'utf8');
+  } catch {
+    return null;
+  }
+}
+
+function webClientIdFromGoogleServices() {
+  const raw = hasAndroidFirebase ? readFirebaseFile(androidGoogleServices) : null;
+  if (!raw) return null;
+  try {
+    for (const client of JSON.parse(raw).client || []) {
+      const candidates = [
+        ...(client.oauth_client || []),
+        ...(client.services?.appinvite_service?.other_platform_oauth_client || []),
+      ];
+      const web = candidates.find((c) => c.client_type === 3 && c.client_id);
+      if (web) return web.client_id;
+    }
+  } catch {
+    // fichier illisible : valeurs par défaut
+  }
+  return null;
+}
+
+function iosClientIdFromGoogleServiceInfo() {
+  const raw = hasIosFirebase ? readFirebaseFile(iosGoogleServices) : null;
+  const match = raw && raw.match(/<key>CLIENT_ID<\/key>\s*<string>([^<]+)<\/string>/);
+  return match ? match[1].trim() : null;
+}
+
+const googleWebClientId =
+  process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ||
+  webClientIdFromGoogleServices() ||
+  '549011846244-7csqkt0jb8ltrsn82aicmur9t16gcgjg.apps.googleusercontent.com';
 const googleIosClientId =
   process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID ||
+  iosClientIdFromGoogleServiceInfo() ||
   '549011846244-nim8slhg25jfd2qk1fb9mfobdio4o2h8.apps.googleusercontent.com';
+// Schéma d'URL iOS de la connexion Google : le client iOS inversé
 const googleIosUrlScheme = `com.googleusercontent.apps.${googleIosClientId.replace('.apps.googleusercontent.com', '')}`;
 
 // `config` contient la section "expo" d'app.json.
 module.exports = ({ config }) => ({
   ...config,
+  extra: {
+    ...config.extra,
+    // Lus par src/hooks/useGoogleAuth.ts (expo-constants)
+    googleWebClientId,
+    googleIosClientId,
+  },
   ios: {
     ...config.ios,
     ...(hasIosFirebase ? { googleServicesFile: iosGoogleServices } : {}),
@@ -64,13 +112,15 @@ module.exports = ({ config }) => ({
       ? [
           '@react-native-firebase/app',
           '@react-native-firebase/messaging',
+          // @react-native-firebase/auth n'a pas besoin de son plugin : il ne sert
+          // qu'à la connexion par téléphone (reCAPTCHA iOS), non utilisée.
           // RN Firebase 23 (CocoaPods) sur iOS : frameworks statiques, et ses pods
           // liés statiquement (erreurs « non-modular header » sinon). React Native
           // est alors compilé depuis les sources (build iOS plus long).
           // Passer à RN Firebase 27 (SPM, frameworks dynamiques) avec le SDK 55+.
           [
             'expo-build-properties',
-            { ios: { useFrameworks: 'static', forceStaticLinking: ['RNFBApp', 'RNFBMessaging'] } },
+            { ios: { useFrameworks: 'static', forceStaticLinking: ['RNFBApp', 'RNFBMessaging', 'RNFBAuth'] } },
           ],
         ]
       : []),

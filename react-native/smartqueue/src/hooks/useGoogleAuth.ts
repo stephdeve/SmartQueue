@@ -1,16 +1,22 @@
 /**
- * Connexion Google native (@react-native-google-signin/google-signin).
+ * Connexion Google : SDK Google du téléphone (@react-native-google-signin),
+ * puis Firebase Authentication.
  *
- * Le SDK Google du téléphone fournit un ID token dont l'audience est le client
- * Web ; l'API le vérifie (signature, expiration, audience) avant d'ouvrir la
- * session. Les identifiants OAuth ci-dessous sont publics (pas des secrets) ;
- * le client Android est reconnu par Google au package et au SHA-1 de la clé de
- * signature déclarés dans Google Cloud.
+ * Le SDK Google fournit un ID token dont l'audience est le client Web du projet
+ * Firebase. L'app connecte l'usager à Firebase avec ce jeton, puis envoie l'ID
+ * token Firebase à l'API, qui le vérifie (signature, expiration, projet) avant
+ * d'ouvrir la session. Dans un build sans Firebase, l'ID token Google part
+ * directement à l'API (POST /auth/google).
+ *
+ * Les identifiants OAuth sont publics (pas des secrets) et viennent des fichiers
+ * Firebase (app.config.js) ; le client Android est reconnu par Google au package
+ * et au SHA-1 de la clé de signature déclarés dans Firebase.
  *
  * Nécessite un build natif (client de développement ou APK/AAB), pas Expo Go.
  */
 import { useState } from "react";
 import { Platform } from "react-native";
+import Constants from "expo-constants";
 import {
   GoogleSignin,
   isErrorWithCode,
@@ -19,13 +25,30 @@ import {
 } from "@react-native-google-signin/google-signin";
 import { authApi } from "../api/authApi";
 import { useAuth } from "../store/authStore";
+import { firebaseAuthAvailable, firebaseIdTokenFromGoogle } from "../utils/firebaseAuth";
+
+const extra = (Constants.expoConfig?.extra ?? {}) as {
+  googleWebClientId?: string;
+  googleIosClientId?: string;
+};
 
 const WEB_CLIENT_ID =
+  extra.googleWebClientId ||
   process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ||
   "549011846244-7csqkt0jb8ltrsn82aicmur9t16gcgjg.apps.googleusercontent.com";
 const IOS_CLIENT_ID =
+  extra.googleIosClientId ||
   process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID ||
   "549011846244-nim8slhg25jfd2qk1fb9mfobdio4o2h8.apps.googleusercontent.com";
+
+/** Messages des refus de Firebase Authentication (codes auth/…). */
+const FIREBASE_ERRORS: Record<string, string> = {
+  "auth/network-request-failed": "Pas de connexion internet. Réessayez.",
+  "auth/user-disabled": "Ce compte a été désactivé.",
+  "auth/operation-not-allowed": "La connexion Google n'est pas activée dans Firebase.",
+  "auth/invalid-credential": "Connexion Google refusée par Firebase. Réessayez.",
+  "auth/too-many-requests": "Trop de tentatives. Réessayez dans quelques minutes.",
+};
 
 export interface GoogleAuthResult {
   success: boolean;
@@ -57,6 +80,9 @@ async function requestGoogleIdToken(): Promise<string | null> {
 }
 
 function toResult(error: any): GoogleAuthResult {
+  if (typeof error?.code === "string" && FIREBASE_ERRORS[error.code]) {
+    return { success: false, error: FIREBASE_ERRORS[error.code] };
+  }
   if (isErrorWithCode(error)) {
     switch (error.code) {
       case statusCodes.SIGN_IN_CANCELLED:
@@ -96,10 +122,19 @@ export const useGoogleAuth = () => {
     }
   };
 
-  const handleGoogleLogin = () => run((idToken) => authApi.googleLogin({ id_token: idToken }));
+  // Firebase présent : ID token Firebase à l'API ; sinon, ID token Google direct
+  const send = async (googleIdToken: string, register: boolean, phone?: string) => {
+    if (firebaseAuthAvailable()) {
+      return authApi.firebaseLogin(await firebaseIdTokenFromGoogle(googleIdToken), phone);
+    }
+    return register
+      ? authApi.googleRegister({ id_token: googleIdToken }, phone)
+      : authApi.googleLogin({ id_token: googleIdToken });
+  };
 
-  const handleGoogleRegister = (phone?: string) =>
-    run((idToken) => authApi.googleRegister({ id_token: idToken }, phone));
+  const handleGoogleLogin = () => run((idToken) => send(idToken, false));
+
+  const handleGoogleRegister = (phone?: string) => run((idToken) => send(idToken, true, phone));
 
   return { isLoading, handleGoogleLogin, handleGoogleRegister };
 };

@@ -3,6 +3,7 @@ import { persist, createJSONStorage } from "zustand/middleware";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { authApi, LoginCredentials, RegisterData, User } from "../api/authApi";
 import { useTicketStore } from "./ticketStore";
+import { signOutOfFirebase } from "../utils/firebaseAuth";
 
 // Types pour le store d'authentification
 export interface AuthState {
@@ -130,6 +131,9 @@ export const useAuthStore = create<AuthState>()(
 
           // Clear ticket store to prevent stale data from previous user
           useTicketStore.getState().clearActiveTicket();
+
+          // Session Firebase (connexion Google) fermée avec celle de SmartQ
+          await signOutOfFirebase();
 
           set({
             user: null,

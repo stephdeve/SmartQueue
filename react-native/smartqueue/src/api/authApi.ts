@@ -196,6 +196,18 @@ export const authApi = {
     }
   },
 
+  // Connexion Google par Firebase Authentication : ID token Firebase vérifié
+  // par l'API ; compte créé à la première connexion (phone : à l'inscription)
+  firebaseLogin: async (firebaseIdToken: string, phone?: string): Promise<AuthResponse> => {
+    const response = await axiosClient.post("/auth/firebase", {
+      id_token: firebaseIdToken,
+      phone,
+    });
+    const authData = response.data;
+    await saveTokens(authData);
+    return authData;
+  },
+
   // Connexion avec Apple (iOS) : création du compte à la première connexion
   appleLogin: async (appleData: AppleAuthData): Promise<AuthResponse> => {
     const response = await axiosClient.post("/auth/apple", appleData);
