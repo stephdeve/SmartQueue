@@ -136,6 +136,22 @@ class DeploymentSafetyTest extends TestCase
         }
     }
 
+    public function test_every_program_stops_before_render_kills_the_container(): void
+    {
+        // Plan gratuit : Render envoie SIGKILL 30 s après SIGTERM, et son validateur
+        // refuse maxShutdownDelaySeconds. supervisord doit avoir tout arrêté avant.
+        $supervisor = parse_ini_file(base_path('docker/supervisord.conf'), true, INI_SCANNER_RAW);
+
+        foreach (['web', 'queue', 'scheduler', 'reverb'] as $program) {
+            $this->assertLessThan(30, (int) $supervisor["program:$program"]['stopwaitsecs'], $program);
+        }
+
+        $blueprint = (string) @file_get_contents(base_path('../render.yaml'));
+        if ($blueprint !== '' && str_contains($blueprint, 'plan: free')) {
+            $this->assertStringNotContainsString('maxShutdownDelaySeconds:', $blueprint);
+        }
+    }
+
     public function test_password_reset_email_goes_through_the_queue(): void
     {
         Notification::fake();

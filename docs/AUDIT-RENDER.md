@@ -46,7 +46,7 @@ dans un cas précis), **faible** (hygiène, défense en profondeur).
 | # | Domaine | Constat | Gravité | Statut |
 |---|---|---|---|---|
 | 1 | Démarrage | `start.sh` lançait `optimize:clear`, qui comprend `cache:clear` : à chaque démarrage, réveil ou redéploiement, le cache **partagé** dans PostgreSQL était vidé (verrous du planificateur, limites de tentatives de connexion, signaux de vie), y compris sous l'instance encore en service | élevée | corrigé : `optimize` seul |
-| 2 | Arrêt | Apache était le processus principal ; le worker, le planificateur et Reverb tournaient dans des boucles shell qui ne recevaient pas SIGTERM et étaient tués par SIGKILL : un job pouvait être coupé au milieu (e-mail ou notification envoyé deux fois, ou pas du tout), et Apache s'arrêtait sans attendre les requêtes en cours | élevée | corrigé : supervisord, signal propre à chaque programme, `maxShutdownDelaySeconds: 90` |
+| 2 | Arrêt | Apache était le processus principal ; le worker, le planificateur et Reverb tournaient dans des boucles shell qui ne recevaient pas SIGTERM et étaient tués par SIGKILL : un job pouvait être coupé au milieu (e-mail ou notification envoyé deux fois, ou pas du tout), et Apache s'arrêtait sans attendre les requêtes en cours | élevée | corrigé : supervisord, signal propre à chaque programme, arrêt complet en 25 s au plus (Render envoie SIGKILL au bout de 30 s sur le plan gratuit) |
 | 3 | Planificateur | Pendant chaque déploiement, l'ancienne et la nouvelle instance tournent ensemble (au moins une minute) : chaque tâche planifiée s'exécutait deux fois (expirations de tickets, alertes « bientôt votre tour » en double) | élevée | corrigé : `onOneServer()` sur toutes les tâches |
 | 4 | Migrations | Aucune protection contre `migrate:fresh`, `db:wipe`, `migrate:reset`, `migrate:rollback` en production | élevée | corrigé : `DB::prohibitDestructiveCommands()` en production |
 | 5 | Migrations | Aucun verrou : deux instances qui démarrent ensemble (déploiements rapprochés, redémarrage pendant une migration) pouvaient migrer en même temps | moyenne | corrigé : `smartq:migrate`, verrou consultatif PostgreSQL, attente 5 min au plus, échec bloquant |
@@ -63,8 +63,9 @@ dans un cas précis), **faible** (hygiène, défense en profondeur).
 | 16 | Image | Images de base non figées (`php:8.4-apache`, installateur `:latest`), Composer dans l'image finale, modules Apache `status` et `autoindex` actifs | faible | corrigé : Debian trixie et installateur `:2`, construction en deux étapes, modules retirés |
 | 17 | Journaux | Bruit : connexion interne d'Apache chaque seconde et contrôles de santé dans le journal d'accès | faible | corrigé |
 | 18 | E-mails | `invalid_client` (identifiant OAuth erroné) donnait le conseil de `invalid_grant` (régénérer le jeton) | faible | corrigé : le message nomme la variable à vérifier |
-| 19 | `render.yaml` | Déjà conforme au schéma officiel avant l'audit. Ajouts : `autoDeployTrigger`, `maxShutdownDelaySeconds`, `buildFilter.ignoredPaths`, `REVERB_APP_MAX_CONNECTIONS`, commentaires | — | amélioré |
+| 19 | `render.yaml` | Déjà conforme au schéma officiel avant l'audit. Ajouts : `autoDeployTrigger`, `buildFilter.ignoredPaths`, `REVERB_APP_MAX_CONNECTIONS`, commentaires | — | amélioré |
 | 20 | Redis | Non utilisé (file, cache et verrous dans PostgreSQL). Render *Key Value* gratuit : 25 Mo, sans persistance, donc inadapté à la file | — | documenté, pas de changement |
+| 21 | `render.yaml` | `maxShutdownDelaySeconds: 90`, accepté par le schéma JSON officiel, est refusé par le validateur de Render sur le plan gratuit (`render blueprints validate`) : le Blueprint n'aurait pas été créé | élevée | corrigé : ligne retirée, arrêts ramenés sous les 30 s fixes du plan gratuit |
 
 Trois défauts ont été introduits par la première version de ces corrections, puis
 trouvés par les tests et corrigés avant tout commit :
@@ -102,7 +103,7 @@ Points vérifiés **sans défaut** :
 |---|---|---|
 | Code | Suite complète sur PostgreSQL 17 | 101 tests, 473 assertions |
 | Code | Suite complète sur SQLite | 101 tests, 450 assertions (4 tests propres à PostgreSQL ignorés) |
-| `render.yaml` | YAML et schéma officiel de Render | 0 erreur, pas de variable en double |
+| `render.yaml` | YAML, schéma officiel et validateur de Render (`render blueprints validate`) | 0 erreur, pas de variable en double |
 | Image | `hadolint`, `shellcheck` | aucune remarque |
 | Image | Construction | réussie : PHP 8.4.29, Apache 2.4.72, 1,08 Go |
 | Image | Extensions | `pdo_pgsql`, `gd`, `intl`, `zip`, `bcmath`, `pcntl`, OPcache (actif sous Apache, 98 % de succès) |

@@ -78,11 +78,12 @@ c'est voulu (une coupure passagère ne doit pas arrêter l'API), et chaque arrê
 supervisord transmet à chaque programme son signal d'arrêt propre, en même temps :
 
 - Apache termine les requêtes en cours (10 s au plus) ;
-- le worker finit son job en cours (60 s au plus) ;
+- le worker finit son job en cours (25 s au plus) ;
 - le planificateur et Reverb s'arrêtent.
 
-Au-delà de `maxShutdownDelaySeconds` (90 s), Render envoie SIGKILL. Aucun
-processus n'est laissé orphelin. Mesuré en local : arrêt complet en 6 s, code 0,
+Render envoie SIGKILL 30 s après SIGTERM. Ce délai est fixe sur le plan gratuit :
+le validateur de Blueprint de Render y refuse `maxShutdownDelaySeconds`. supervisord
+termine donc tout en 25 s au plus. Aucun processus n'est laissé orphelin. Mesuré en local : arrêt complet en 6 s, code 0,
 chaque programme terminé proprement (`exit status 0`).
 
 **Journaux** : une ligne par événement, préfixée par le programme (`[start]`,
@@ -145,9 +146,10 @@ d'Apache.
 - Un job réservé par un worker n'est repris par un autre qu'après `retry_after`
   (90 s) : toujours supérieur au `--timeout` (60 s), sinon un job encore en cours
   serait exécuté deux fois. Un test (`DeploymentSafetyTest`) vérifie cette règle.
-- Arrêt du conteneur : le worker finit son job en cours. S'il est tué quand même
-  (SIGKILL, panne), le job est repris après 90 s : une notification peut alors partir
-  deux fois. C'est le comportement normal d'une file « au moins une fois ».
+- Arrêt du conteneur : le worker a 25 s pour finir son job en cours (les jobs de
+  SmartQ durent quelques secondes). Au-delà, ou s'il est tué (panne), le job est
+  repris après 90 s : une notification peut alors partir deux fois. C'est le
+  comportement normal d'une file « au moins une fois ».
 - Le worker est un processus séparé : un job lent ne ralentit pas les requêtes
   HTTP, sinon par le partage du CPU (0,1 CPU sur le plan gratuit).
 - Ce qui passe par la file : notifications push et in-app, e-mail « mot de passe

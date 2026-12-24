@@ -32,9 +32,9 @@ services:
     # Laravel répond 200 sur /up dès que l'application démarre. Un déploiement
     # dont /up ne répond pas en 15 min est annulé (l'ancienne instance continue).
     healthCheckPath: /up
-    # Arrêt : SIGTERM, puis SIGKILL après ce délai. Le worker de file finit son job
-    # en cours (60 s au plus, voir backend/docker/supervisord.conf).
-    maxShutdownDelaySeconds: 90
+    # Arrêt : SIGTERM, puis SIGKILL 30 s plus tard. Ce délai est fixe sur le plan
+    # gratuit (maxShutdownDelaySeconds y est refusé) : supervisord.conf arrête tout
+    # en 25 s au plus.
     envVars:
       # ── Application ──────────────────────────────────────────────────────
       - key: APP_NAME
