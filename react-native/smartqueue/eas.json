@@ -6,7 +6,7 @@
   "build": {
     "base": {
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://smartq-api.onrender.com/api"
+        "EXPO_PUBLIC_API_URL": "https://smartq-api-bj.onrender.com/api"
       }
     },
     "development": {

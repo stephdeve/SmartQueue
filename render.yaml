@@ -15,10 +15,10 @@
 # ajoutée ensuite se saisit à la main (docs/VARIABLES-ENVIRONNEMENT-RENDER.md).
 services:
   - type: web
-    name: smartq-api
+    name: smartq-api-bj        # adresse : https://smartq-api-bj.onrender.com
     runtime: docker
     plan: free
-    region: frankfurt
+    region: frankfurt          # région Render la plus proche de Supabase (Irlande)
     branch: main
     autoDeployTrigger: commit   # chaque commit sur main déclenche un déploiement
     dockerfilePath: ./backend/Dockerfile
@@ -45,7 +45,7 @@ services:
         value: "false"
       - key: APP_KEY            # php artisan key:generate --show
         sync: false
-      - key: APP_URL            # https://smartq-api.onrender.com (URL du service)
+      - key: APP_URL            # https://smartq-api-bj.onrender.com (URL du service)
         sync: false
       - key: FRONTEND_URL       # URL du web (liens « mot de passe oublié »)
         sync: false
@@ -116,8 +116,8 @@ services:
         sync: false
       - key: AWS_SECRET_ACCESS_KEY
         sync: false
-      - key: AWS_DEFAULT_REGION
-        value: eu-central-1
+      - key: AWS_DEFAULT_REGION # région du projet Supabase (Irlande) : signature S3
+        value: eu-west-1
       - key: AWS_BUCKET         # bucket public (sons d'alerte des services)
         value: smartq-public
       - key: AWS_ENDPOINT       # https://<ref>.storage.supabase.co/storage/v1/s3

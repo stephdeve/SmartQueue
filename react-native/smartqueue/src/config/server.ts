@@ -5,7 +5,7 @@
  * l'API de production, jamais localhost (injoignable depuis un téléphone). En
  * développement, le fichier .env donne l'adresse IP du poste sur le réseau local.
  */
-const PRODUCTION_API_URL = "https://smartq-api.onrender.com/api";
+const PRODUCTION_API_URL = "https://smartq-api-bj.onrender.com/api";
 
 const trimSlashes = (url: string) => url.trim().replace(/\/+$/, "");
 
