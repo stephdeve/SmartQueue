@@ -102,6 +102,11 @@ const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: numbe
   return 12742 * Math.asin(Math.sqrt(a)); // 2 * R; R = 6371 km
 };
 
+// Les listes de l'API sont paginées ({ data, links, meta }) : les écrans attendent
+// un tableau. Accepte aussi un tableau brut.
+const asList = <T,>(payload: any): T[] =>
+  Array.isArray(payload) ? payload : Array.isArray(payload?.data) ? payload.data : [];
+
 // Fonctions API pour les établissements
 export const establishmentsApi = {
   // Lister les établissements avec filtres et fallback intelligent
@@ -136,7 +141,7 @@ export const establishmentsApi = {
     
     // Try 1: With all params
     try {
-      return await makeRequest(params, 1);
+      return asList<Establishment>(await makeRequest(params, 1));
     } catch (error: any) {
       lastError = error;
       console.warn('Establishments fetch attempt 1 failed:', error.response?.status, error.code, error.message);
@@ -177,7 +182,7 @@ export const establishmentsApi = {
   getNearbyEstablishments: async (params: EstablishmentsParams): Promise<Establishment[]> => {
     try {
       const response = await axiosClient.get('/establishments/nearby', { params });
-      return response.data;
+      return asList<Establishment>(response.data);
     } catch (error: any) {
       if (error.response?.status === 500 && params.lat && params.lng) {
         return establishmentsApi.getEstablishments(params);
@@ -189,7 +194,7 @@ export const establishmentsApi = {
   // Rechercher des établissements
   searchEstablishments: async (query: string): Promise<Establishment[]> => {
     const response = await axiosClient.get('/establishments/search', { params: { q: query } });
-    return response.data;
+    return asList<Establishment>(response.data);
   },
 
   // Obtenir les détails d'un établissement
@@ -201,7 +206,7 @@ export const establishmentsApi = {
   // Obtenir les services d'un établissement
   getEstablishmentServices: async (establishmentId: number): Promise<Service[]> => {
     const response = await axiosClient.get(`/establishments/${establishmentId}/services`);
-    return response.data;
+    return asList<Service>(response.data);
   },
 
   // Obtenir un service spécifique
@@ -233,7 +238,7 @@ export const establishmentsApi = {
     const response = await axiosClient.get('/establishments', {
       params: { ...params, category }
     });
-    return response.data;
+    return asList<Establishment>(response.data);
   },
 
 };

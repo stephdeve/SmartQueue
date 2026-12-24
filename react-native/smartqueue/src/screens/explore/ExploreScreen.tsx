@@ -278,6 +278,10 @@ const getMarkerColor = (crowdLevel?: string, colors?: any) => {
   }
 };
 
+// Rayon de recherche (mètres). L'API applique 5 km sans ce paramètre : trop court
+// tant que les établissements inscrits sont peu nombreux. Liste triée par distance.
+const SEARCH_RADIUS_M = 50_000;
+
 export const ExploreScreen: React.FC = () => {
   const colors = useThemeColors();
   const { location, getCurrentPosition } = useGeolocation();
@@ -456,6 +460,7 @@ export const ExploreScreen: React.FC = () => {
       const data = await establishmentsApi.getEstablishments({
         lat: currentLocation.latitude,
         lng: currentLocation.longitude,
+        radius: SEARCH_RADIUS_M,
         q: searchQuery || undefined,
       });
       if (data && data.length > 0) {
