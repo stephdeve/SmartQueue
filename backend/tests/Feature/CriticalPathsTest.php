@@ -9,6 +9,7 @@ use App\Models\Ticket;
 use App\Models\User;
 use App\Services\QrCodeService;
 use App\Services\ServiceAvailabilityService;
+use App\Notifications\ResetPasswordQueued;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -136,7 +137,8 @@ class CriticalPathsTest extends TestCase
 
         $this->postJson('/api/auth/forgot', ['email' => $user->email])->assertOk();
 
-        Notification::assertSentTo($user, ResetPassword::class, function (ResetPassword $notification) use ($user) {
+        // Envoyé par le worker de la file (sous-classe de ResetPassword, même contenu)
+        Notification::assertSentTo($user, ResetPasswordQueued::class, function (ResetPassword $notification) use ($user) {
             // Laravel 13 a changé la clé de traduction de l'objet : il doit rester en français
             return str_starts_with((string) $notification->toMail($user)->subject, 'Réinitialisation');
         });

@@ -105,6 +105,15 @@ class User extends Authenticatable
         return $this->hasOne(UserAlertPreference::class);
     }
 
+    /**
+     * Lien de réinitialisation du mot de passe : e-mail mis en file (worker), pas
+     * envoyé pendant la requête.
+     */
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new \App\Notifications\ResetPasswordQueued($token));
+    }
+
     // Compte désactivé par un admin (agents) : connexion et API refusées
     public function isInactive(): bool
     {
