@@ -44,8 +44,9 @@ export default function AccountDeletion() {
         <p>
           La suppression est immédiate et définitive : votre compte (nom, e-mail, téléphone, mot de passe, photo),
           vos sessions, vos appareils enregistrés pour les notifications, vos notifications, vos favoris et vos
-          préférences. L'accès « Se connecter avec Apple » est révoqué le cas échéant. Vos tickets en cours sont
-          annulés.
+          préférences. L'accès « Se connecter avec Apple » est révoqué le cas échéant. Si vous vous connectiez
+          avec Google, la fiche créée chez Google Firebase Authentication est effacée (votre compte Google, lui,
+          n'est pas touché). Vos tickets en cours sont annulés.
         </p>
       </LegalSection>
 

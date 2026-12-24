@@ -28,7 +28,9 @@ export default function PrivacyPolicy() {
             jamais en clair), numéro de téléphone et photo de profil si vous les renseignez. Si vous vous
             connectez avec Google ou Apple, nous recevons l'identifiant de votre compte chez eux et votre
             adresse e-mail (avec Apple, il peut s'agir d'une adresse relais qui masque la vraie) ; Apple ne
-            transmet votre nom qu'à la première connexion.
+            transmet votre nom qu'à la première connexion. La connexion Google passe par Google Firebase
+            Authentication, qui conserve votre nom, votre adresse e-mail et votre photo Google tant que votre
+            compte SmartQ existe.
           </li>
           <li>
             <strong>Vos tickets</strong> : établissement et service, numéro, statut et horaires (prise, appel,
@@ -89,7 +91,9 @@ export default function PrivacyPolicy() {
             Vercel (hébergement du site web, qui mesure aussi la fréquentation des pages de manière anonyme),
             Google Firebase Cloud Messaging et Apple Push Notification service (acheminement des notifications),
             Expo (acheminement des notifications pour certaines versions de l'application), Google Gmail (envoi
-            des e-mails), et Google ou Apple si vous choisissez de vous connecter avec eux.
+            des e-mails), Google Firebase Authentication et Apple si vous choisissez de vous connecter avec Google
+            ou Apple, et OpenFreeMap (fonds de carte issus d'OpenStreetMap : votre téléphone télécharge auprès de
+            ce service les images de la zone affichée, ce qui lui transmet son adresse IP, jamais votre compte).
           </li>
         </ul>
         <p>Vos données ne sont communiquées à aucun autre tiers, sauf obligation légale.</p>

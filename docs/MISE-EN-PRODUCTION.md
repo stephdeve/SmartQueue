@@ -11,12 +11,14 @@ valeur sensible se saisit dans la console concernée (Render, EAS, Vercel, GitHu
 | Fichiers (sons d'alerte, exports) | Supabase Storage, API S3 | `render.yaml` |
 | Site web (dashboards, pages légales) | Vercel | `frontend/.env.example`, `frontend/vercel.json` |
 | Application mobile | EAS Build (APK / AAB / iOS) | `react-native/smartqueue/eas.json`, `app.json`, `app.config.js` |
+| Connexion Google | Firebase Authentication, projet `smartqueue-919a1` (plan Spark gratuit) | `backend/app/Services/FirebaseAuthService.php`, `src/hooks/useGoogleAuth.ts` |
 | Notifications push | Firebase Cloud Messaging (HTTP v1), APNs via Firebase | `backend/app/Jobs/SendPushNotification.php` |
+| Carte de l'app | MapLibre et les tuiles OpenFreeMap (OpenStreetMap) : sans clé ni facturation | `src/components/map/SmartMap.tsx` |
 | E-mails (mot de passe oublié) | Votre adresse Gmail, par l'API Gmail en HTTPS (le SMTP est bloqué sur Render gratuit) | `render.yaml`, `backend/app/Mail/Transport/GmailApiTransport.php` |
 | Surveillance et anti-veille | UptimeRobot sur `/up` | |
 | Sauvegardes | GitHub Actions, `pg_dump` chiffré, chaque nuit | `.github/workflows/db-backup.yml`, `scripts/db-*.sh` |
 
-Ordre conseillé : 1 → 4 (serveur), 5 → 7 (comptes Google, Firebase, Apple), 8 (web),
+Ordre conseillé : 1 → 4 (serveur), 5 → 7 (Firebase, Apple), 8 (web),
 9 (builds), puis 10 et 11 (stores). Les sections 12 et 13 se font dès que l'API tourne.
 
 > **Identifiant de l'app** : `com.stephdeve.smartq`, pour Android et iOS (validé le
@@ -24,11 +26,11 @@ Ordre conseillé : 1 → 4 (serveur), 5 → 7 (comptes Google, Firebase, Apple),
 > clients OAuth, l'App ID Apple et `APPLE_CLIENT_IDS` utilisent tous cet identifiant,
 > et non plus l'ancien `com.bestbeedev.smartqueue`.
 >
-> **Comptes** : les projets déjà cités dans le code (Google Cloud `549011846244`,
-> Firebase `gen-lang-client-0782997699`, projet EAS `98fefa8b-…`) datent d'avant
-> cette version et ont pu être créés avec un autre compte que le vôtre. Si vous n'en
-> êtes pas propriétaire, créez les vôtres : chaque section indique la variable qui
-> remplace l'ancienne valeur.
+> **Comptes** : Firebase et la connexion Google passent par votre projet Firebase
+> `smartqueue-919a1`. Les anciens projets (Google Cloud `549011846244`, Firebase
+> `gen-lang-client-0782997699`) ne servent plus. Le projet EAS `98fefa8b-…` date
+> d'avant cette version et a pu être créé avec un autre compte que le vôtre : la
+> section 9 dit quoi faire dans ce cas.
 >
 > **Départ à neuf** : l'ancienne production (Railway) est abandonnée, rien n'en est
 > repris. La base Supabase part vide, et les QR codes imprimés avant la bêta ne
@@ -70,8 +72,8 @@ Ordre conseillé : 1 → 4 (serveur), 5 → 7 (comptes Google, Firebase, Apple),
 | `REVERB_APP_ID`, `REVERB_APP_KEY`, `REVERB_APP_SECRET` | trois chaînes aléatoires, par exemple `openssl rand -hex 16`. La **clé** (pas le secret) se reporte sur le web et le mobile |
 | `AWS_*` | section 1, étape 4 |
 | `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN`, `MAIL_FROM_ADDRESS` | section 4 |
-| `GOOGLE_CLIENT_IDS` | section 5 |
-| `FIREBASE_SERVICE_ACCOUNT_JSON` | section 6 |
+| `FIREBASE_SERVICE_ACCOUNT_JSON` | section 5, étape 6 |
+| `GOOGLE_CLIENT_IDS` | laisser vide (section 5, étape 6) |
 | `APPLE_CLIENT_IDS`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` | section 7 |
 
 3. Les autres valeurs sont déjà fixées dans `render.yaml` : `APP_DEBUG=false`,
@@ -144,26 +146,18 @@ l'étape 4. Gmail limite le nombre d'envois par jour, une marge large pour des
 réinitialisations de mot de passe. Avec un domaine à vous, l'autre choix est
 `MAIL_MAILER=brevo` et `BREVO_API_KEY`.
 
-## 5. Google Sign-In (Google Cloud)
+## 5. Firebase : apps et connexion Google
 
-Les identifiants OAuth utilisés par l'app appartiennent au projet Google Cloud
-**549011846244**, qui n'est pas le projet Firebase (930012463419). Tout ce qui suit
-se fait dans **549011846244** : c'est le projet du client Web dont l'app demande
-l'ID token. Si ce projet n'est pas à vous, en créer un et y faire les mêmes étapes,
-client Web compris, puis renseigner `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` (EAS, section 9)
-avec son ID.
+Projet : **`smartqueue-919a1`** (console Firebase, plan Spark gratuit). L'app ouvre
+la fenêtre Google, Firebase Authentication crée ou retrouve le compte (visible dans
+**Authentication → Utilisateurs**), puis l'API vérifie le jeton Firebase et ouvre la
+session SmartQ. Aucune clé ni aucun secret n'est dans l'app.
 
-1. **API et services → Écran de consentement OAuth** : type externe, champs
-   d'application `openid`, `email` et `profile` seulement, puis **Publier
-   l'application**. En mode « Test », seuls les comptes de test déclarés peuvent se
-   connecter. Ces champs d'application de base ne demandent pas de validation par Google.
-2. **Identifiants** : le client **Web** (`549011846244-7csqkt0jb8ltrsn82aicmur9t16gcgjg…`)
-   existe et sert tel quel. Le client **iOS** existant (`549011846244-nim8slhg25jfd2qk1fb9mfobdio4o2h8…`)
-   est lié à l'ancien bundle : créer un client **iOS** avec le bundle
-   `com.stephdeve.smartq`, puis mettre son ID dans `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`
-   (EAS, section 9). L'app et son schéma d'URL iOS (`app.config.js`) le prennent de là.
-3. Créer un client **Android** par clé de signature, chacun avec le nom de package
-   `com.stephdeve.smartq` et une empreinte SHA-1 :
+1. **Authentication → Méthode de connexion** : Google est activé (déjà fait). Ne pas
+   activer le téléphone (payant) et ne pas passer à Identity Platform : inutile ici.
+2. **Paramètres du projet → Général → Ajouter une application → Android** : nom de
+   package `com.stephdeve.smartq`, puis une empreinte **SHA-1** par clé de signature
+   (**Ajouter une empreinte**) :
    - la clé EAS (APK de test et AAB envoyé au Play Store) : `eas credentials -p android`,
      profil `production`, ligne « SHA1 Fingerprint » ;
    - la clé de signature d'applications de Google Play (ce que les utilisateurs
@@ -171,44 +165,55 @@ avec son ID.
      Signature de l'application** → « Certificat de la clé de signature d'application » ;
    - en option, la clé des builds locaux, commune à tous les projets React Native
      (`android/app/debug.keystore`) : `5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25`.
-   Sans la bonne empreinte, la connexion Google échoue sur Android (`DEVELOPER_ERROR`).
-4. Sur Render : `GOOGLE_CLIENT_IDS=<client Web>,<nouveau client iOS>`, les deux ID
-   complets séparés par une virgule. L'API refuse les jetons émis pour une autre application.
-5. **Clé Maps** (`EXPO_PUBLIC_GOOGLE_MAPS_KEY`, cartes de l'app) : elle est forcément
-   incluse dans l'app. La restreindre (**Identifiants → la clé → Restrictions**) aux
-   applications Android `com.stephdeve.smartq` avec les SHA-1 ci-dessus, et à
-   l'API « Maps SDK for Android ».
 
-## 6. Firebase (notifications push)
+   Firebase crée pour chaque empreinte le client OAuth Android correspondant. Sans la
+   bonne empreinte, la connexion Google échoue sur Android (`DEVELOPER_ERROR`). Une
+   empreinte ajoutée plus tard sert tout de suite, sans nouveau build.
+3. **Ajouter une application → iOS** : bundle `com.stephdeve.smartq`.
+4. Télécharger `google-services.json` et `GoogleService-Info.plist` dans
+   `react-native/smartqueue/`. Git ignore ces deux fichiers. L'app y lit au build
+   l'ID du client Web (dans `google-services.json`) et celui du client iOS
+   (`CLIENT_ID` du `.plist`, qui donne aussi le schéma d'URL iOS) : aucune variable
+   `EXPO_PUBLIC_GOOGLE_*` à créer. Prendre un `.plist` téléchargé après l'activation
+   de Google (étape 1), sinon il n'a pas de `CLIENT_ID`. Le `google-services.json`
+   présent sur votre machine vient de l'ancien projet et de l'ancien package : un build
+   qui l'utilise échoue (« No matching client found for package name »).
+5. **Google Cloud** (`console.cloud.google.com`, projet `smartqueue-919a1`) →
+   **Google Auth Platform** (ou **API et services → Écran de consentement OAuth**) :
+   nom « SmartQ », adresse d'assistance, lien `https://<site>/confidentialite`, type
+   externe, puis statut de publication **En production**. En mode « Test », seuls les
+   comptes de test déclarés peuvent se connecter. Les champs d'application demandés
+   (`openid`, `email`, `profile`) ne demandent pas de validation par Google.
+6. **Paramètres du projet → Comptes de service → Générer une nouvelle clé privée** :
+   le fichier JSON entier va dans `FIREBASE_SERVICE_ACCOUNT_JSON` sur Render. L'API
+   s'en sert pour trois choses : envoyer les notifications, reconnaître les jetons de
+   connexion de ce projet (elle y lit son identifiant) et supprimer le compte Firebase
+   d'un usager qui supprime son compte SmartQ.
+   - `FIREBASE_PROJECT_ID` reste facultatif : il ne sert que sans ce fichier.
+   - `GOOGLE_CLIENT_IDS` reste vide. Il ne sert qu'aux builds sans Firebase
+     (ancienne connexion Google, vérifiée sans Firebase), et aucun n'est publié.
 
-Projet existant : `gen-lang-client-0782997699`. S'il n'est pas à vous, créez-en un :
-les étapes sont les mêmes.
+## 6. Firebase : notifications push
 
-1. **Paramètres du projet → Général** : ajouter une app **Android**
-   `com.stephdeve.smartq` et une app **iOS** avec le même bundle, puis télécharger
-   `google-services.json` et `GoogleService-Info.plist` dans `react-native/smartqueue/`.
-   Git ignore ces deux fichiers. Le `google-services.json` présent sur votre machine
-   est celui de l'ancien package : un build qui l'utilise échoue (« No matching client
-   found for package name »). L'ancienne app Android `com.bestbeedev.smartqueue`
-   peut être supprimée de Firebase.
-2. **Cloud Messaging** : vérifier que l'API Firebase Cloud Messaging (V1) est activée.
-3. **Comptes de service → Générer une nouvelle clé privée** : le fichier JSON
-   entier va dans `FIREBASE_SERVICE_ACCOUNT_JSON` sur Render.
-4. **Cloud Messaging → Configuration de l'app Apple → Clé d'authentification APNs** :
+Même projet `smartqueue-919a1`.
+
+1. **Cloud Messaging** : vérifier que l'API Firebase Cloud Messaging (V1) est activée.
+2. **Cloud Messaging → Configuration de l'app Apple → Clé d'authentification APNs** :
    déposer la clé `.p8` APNs (section 7, étape 3) avec son Key ID et le Team ID.
    Sans elle, aucune notification n'arrive sur iPhone.
-5. Fournir les deux fichiers aux builds sous forme de variables EAS de type fichier
-   (section 9, étape 2). Le build n'active Firebase que si le fichier de la
-   plateforme est présent ; sinon l'app reçoit un jeton Expo.
-6. **Google Cloud du projet Firebase → Identifiants → clés API** : c'est la mesure
-   retenue pour l'ancien `google-services.json` resté dans l'historique du dépôt
-   public (voir « Décisions » en fin de guide).
+3. Fournir les deux fichiers de la section 5, étape 4, aux builds sous forme de
+   variables EAS de type fichier (section 9, étape 2). Le build n'active Firebase que
+   si le fichier de la plateforme est présent ; sinon l'app reçoit un jeton Expo et la
+   connexion Google passe par l'ancienne vérification (`GOOGLE_CLIENT_IDS`).
+4. **Google Cloud du projet → API et services → Identifiants → Clés API** : restreindre
+   les clés créées par Firebase.
    - Clé « Android key » : **Restrictions relatives aux applications → Applications
-     Android**, avec `com.stephdeve.smartq` et les SHA-1 de la section 5, étape 3.
+     Android**, avec `com.stephdeve.smartq` et les SHA-1 de la section 5, étape 2.
    - Clé « iOS key » : **Applications iOS**, avec le bundle `com.stephdeve.smartq`.
-   - **Restrictions relatives aux API** : garder la liste des API Firebase déjà
-     cochée, dont Firebase Installations API et FCM Registration API, sans en ajouter.
-     Le jeton de notification en dépend.
+   - **Restrictions relatives aux API** : n'en ajouter aucune. Si une liste est déjà
+     cochée, elle doit garder Identity Toolkit API et Token Service API (connexion
+     Google), Firebase Installations API et FCM Registration API (jeton de
+     notification).
 
    Ces clés figurent forcément dans les fichiers de configuration et dans l'app :
    elles sont publiques par nature, et la restriction limite leur usage à votre
@@ -226,7 +231,7 @@ les étapes sont les mêmes.
    `APPLE_CLIENT_IDS=com.stephdeve.smartq`. Ces valeurs servent à vérifier
    les connexions et à révoquer l'accès Apple quand un usager supprime son compte.
 3. **Keys → +** « Apple Push Notifications service (APNs) » : le `.p8` va dans
-   Firebase (section 6, étape 4). Une même clé peut cumuler les deux services.
+   Firebase (section 6, étape 2). Une même clé peut cumuler les deux services.
 4. **Services → Sign in with Apple for Email Communication → Email Sources** :
    déclarer l'adresse Gmail d'envoi (`MAIL_FROM_ADDRESS`) sous « Email Addresses ».
    Les e-mails partent des serveurs de Google, ce qui passe le contrôle SPF d'Apple.
@@ -275,14 +280,12 @@ for env in development preview production; do
   eas env:create --environment $env --name EXPO_PUBLIC_REVERB_APP_KEY --value '<REVERB_APP_KEY>' --visibility plaintext
   eas env:create --environment $env --name EXPO_PUBLIC_PRIVACY_URL --value 'https://<site>/confidentialite' --visibility plaintext
   eas env:create --environment $env --name EXPO_PUBLIC_SUPPORT_EMAIL --value '<votre adresse Gmail de contact>' --visibility plaintext
-  eas env:create --environment $env --name EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID --value '<client iOS de la section 5>' --visibility plaintext
-  eas env:create --environment $env --name EXPO_PUBLIC_GOOGLE_MAPS_KEY --value '<clé Maps restreinte>' --visibility sensitive
 done
 ```
 
-   Les deux fichiers Firebase sont ceux de `com.stephdeve.smartq` (section 6, étape 1).
-   Si le client Web Google est aussi nouveau (section 5), ajouter
-   `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` de la même façon.
+   Les deux fichiers Firebase sont ceux du projet `smartqueue-919a1` (section 5,
+   étape 4) ; les ID des clients Google en sont lus au build. La carte (MapLibre,
+   tuiles OpenFreeMap) ne demande aucune clé.
 
    Les variables `EXPO_PUBLIC_*` finissent dans l'app : n'y mettre que des valeurs
    publiques. Les secrets restent côté serveur.
@@ -301,7 +304,8 @@ done
    Au passage à Expo SDK 55 ou plus, prévoir React Native Firebase 27 (frameworks
    dynamiques, Swift Package Manager).
 5. Build local (sans EAS) : `npx expo prebuild -p android`, puis
-   `cd android && ./gradlew assembleRelease`. L'APK est signé avec la clé de debug :
+   `cd android && ./gradlew assembleRelease`. Pour un build sans Firebase, faire
+   précéder les deux commandes de `GOOGLE_SERVICES_JSON=/aucun GOOGLE_SERVICES_INFO_PLIST=/aucun`. L'APK est signé avec la clé de debug :
    réservé aux tests, jamais au store. Le dossier `android/` est généré et ignoré par Git.
 6. Textes des permissions (caméra, position au premier plan seulement, notifications) :
    déjà dans `app.json`. Les permissions Android non utilisées (surimpression,
@@ -321,8 +325,8 @@ done
    Pour la **bêta publique**, promouvoir ensuite la version vers **Test ouvert** :
    n'importe qui la rejoint depuis la fiche Play, sans liste de testeurs. La version
    passe en **Production** quand la bêta est concluante.
-4. Accepter la **signature d'application par Google Play**, puis reporter sa SHA-1
-   dans Google Cloud (section 5, étape 3).
+4. Accepter la **signature d'application par Google Play**, puis ajouter sa SHA-1
+   à l'app Android de Firebase (section 5, étape 2).
 5. **Contenu de l'application** :
    - Règles de confidentialité : `https://<site>/confidentialite`.
    - Suppression des données : `https://<site>/suppression-compte` ; la suppression
@@ -415,9 +419,22 @@ done
    forké ou mis en cache : réécrire l'historique (et forcer la mise à jour de tous les
    clones) ne le retirerait pas de ces copies. Ce fichier ne contient pas de secret au
    sens de Google : l'identifiant du projet et une clé d'API destinée à figurer dans
-   l'app. La protection efficace est la restriction des clés (section 6, étape 6).
-   Le nouveau fichier n'entre plus dans Git.
+   l'app. Il vient de l'ancien projet `gen-lang-client-0782997699`, qui ne sert plus :
+   si vous y avez accès, supprimer sa clé « Android key » (ou le projet) suffit. Les
+   fichiers du projet `smartqueue-919a1` n'entrent pas dans Git, et leurs clés sont
+   restreintes (section 6, étape 4).
 5. **E-mails** : expédiés depuis votre adresse Gmail par l'API Gmail (section 4).
 6. **URL de l'API** : `https://smartq-api.onrender.com`.
 7. **Éditeur et contact des pages légales** : votre nom et votre adresse Gmail, dans
    les variables Vercel (section 8).
+
+### 24 décembre 2026
+
+8. **Connexion Google** : par Firebase Authentication, dans votre projet
+   `smartqueue-919a1` (section 5). Les comptes apparaissent dans la console Firebase ;
+   l'API vérifie le jeton Firebase, retrouve l'usager (identifiant Firebase, puis
+   identifiant Google, puis e-mail) et ne lit jamais de rôle envoyé par l'app.
+9. **Carte** : MapLibre avec les tuiles gratuites d'OpenFreeMap (données
+   OpenStreetMap) au lieu de Google Maps. Google Maps demande une clé liée à un compte
+   de facturation, et l'app plantait sur Android sans elle. Le bouton « i » de la
+   carte affiche l'attribution OpenStreetMap, exigée par la licence.
