@@ -394,9 +394,9 @@ done
 3. **Informations pour la vérification** : compte de démonstration (comme pour Google),
    coordonnées de contact et une note expliquant le scan d'un QR code. Sign in with
    Apple est présent puisque la connexion Google est proposée (règle 4.8).
-4. **Captures d'écran** : iPhone 6,9 pouces. `supportsTablet` vaut `true` dans
-   `app.json` : des captures iPad 13 pouces sont donc aussi exigées (ou passer
-   `supportsTablet` à `false` avant le premier envoi).
+4. **Captures d'écran** : iPhone 6,9 pouces seulement. L'app est réservée à l'iPhone
+   (`supportsTablet: false` dans `app.json`) : sur iPad, elle s'ouvre en mode iPhone
+   agrandi, et Apple ne demande ni captures iPad ni test sur iPad.
 5. **TestFlight** : après `eas submit -p ios`, ajouter les testeurs internes, puis un
    groupe externe (vérification rapide d'Apple pour la bêta).
 6. Chiffrement : `ITSAppUsesNonExemptEncryption=false` déjà déclaré (HTTPS seulement).
@@ -474,3 +474,6 @@ done
 13. **Site web** : `smartqueue-app.vercel.app` n'est pas dans votre compte Vercel et
     appelait encore l'ancienne API Railway. Le site est déployé dans un nouveau projet
     Vercel de votre compte (`smartq`), sous `https://smartq.cunafrik.com`.
+14. **iPhone seulement** : `supportsTablet: false`. Une version iPad demanderait des
+    captures iPad 13 pouces et une revue sur iPad, pour des écrans pensés pour le
+    téléphone.
