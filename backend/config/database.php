@@ -97,6 +97,9 @@ return [
             'search_path' => 'public',
             // Supabase impose TLS : DB_SSLMODE=require en production
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            // Facultatif : certificat racine de Supabase (Database Settings → SSL), pour
+            // DB_SSLMODE=verify-full (vérifie aussi l'identité du serveur).
+            'sslrootcert' => env('DB_SSLROOTCERT'),
             // Active la Row Level Security (sans règle) sur toutes les tables après
             // chaque migration : l'API REST de Supabase n'expose alors aucune donnée,
             // seul Laravel (propriétaire des tables) y accède. Voir EnableRowLevelSecurity.

@@ -69,6 +69,11 @@ return [
             'url' => env('AWS_URL'),
             'endpoint' => env('AWS_ENDPOINT'),
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
+            // SDK AWS ≥ 3.337 : sommes de contrôle CRC32 ajoutées par défaut à chaque
+            // envoi, que les services compatibles S3 ne gèrent pas tous. Seulement quand
+            // l'opération l'exige, comme avec les SDK précédents.
+            'request_checksum_calculation' => env('AWS_REQUEST_CHECKSUM_CALCULATION', 'when_required'),
+            'response_checksum_validation' => env('AWS_RESPONSE_CHECKSUM_VALIDATION', 'when_required'),
             'throw' => false,
             'report' => false,
         ],
@@ -84,6 +89,8 @@ return [
             'bucket' => env('AWS_PRIVATE_BUCKET'),
             'endpoint' => env('AWS_ENDPOINT'),
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
+            'request_checksum_calculation' => env('AWS_REQUEST_CHECKSUM_CALCULATION', 'when_required'),
+            'response_checksum_validation' => env('AWS_RESPONSE_CHECKSUM_VALIDATION', 'when_required'),
             'throw' => false,
             'report' => false,
         ],
