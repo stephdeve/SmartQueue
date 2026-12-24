@@ -15,11 +15,17 @@ Artisan::command('inspire', function () {
 // idempotentes : un passage manqué est rattrapé à la minute suivante (aucun ticket
 // reporté ne peut être perdu). Le verrou anti-chevauchement expire après 10 min
 // si un passage est interrompu (au lieu de 24 h par défaut).
+//
+// onOneServer() : pendant un déploiement Render, l'ancienne et la nouvelle instance
+// tournent ensemble au moins une minute, chacune avec son planificateur. Le verrou,
+// pris dans le cache partagé (table cache de la base), réserve chaque passage à une
+// seule des deux.
 $sweep = function (string $command, string $frequency): void {
     Schedule::call(fn () => Artisan::call($command))
         ->name($command)
         ->{$frequency}()
-        ->withoutOverlapping(10);
+        ->withoutOverlapping(10)
+        ->onOneServer();
 };
 
 $sweep('tickets:notify-approaching', 'everyMinute');
@@ -36,5 +42,12 @@ $sweep('queue:close-day', 'everyMinute');
 // Signaux de vie pour le diagnostic de production (super admin → Paramètres)
 Schedule::call(fn () => \Illuminate\Support\Facades\Cache::forever('heartbeat:scheduler', now()->toIso8601String()))
     ->everyMinute()
-    ->name('heartbeat:scheduler');
-Schedule::job(new \App\Jobs\QueueHeartbeat())->everyFiveMinutes();
+    ->name('heartbeat:scheduler')
+    ->onOneServer();
+Schedule::job(new \App\Jobs\QueueHeartbeat())->everyFiveMinutes()->onOneServer();
+
+// Jobs en échec gardés 30 jours (table failed_jobs), pour ne pas remplir la base
+// gratuite de Supabase
+Schedule::command('queue:prune-failed', ['--hours' => 720])
+    ->dailyAt('03:30')
+    ->onOneServer();
