@@ -119,6 +119,7 @@ class AppServiceProvider extends ServiceProvider
         // en attente : couvre une base restaurée depuis une sauvegarde.
         Event::listen([MigrationsEnded::class, NoPendingMigrations::class], function () {
             RowLevelSecurity::enableOnAllTables(DB::connection());
+            RowLevelSecurity::revokePublicApiPrivileges(DB::connection());
         });
     }
 }
