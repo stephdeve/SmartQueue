@@ -31,8 +31,8 @@ jamais publier ni coller dans un ticket.
 | `APP_DEBUG` | Détail des erreurs. **Toujours `false`** en production | oui | non | `false` | `render.yaml` |
 | `APP_KEY` | Clé de chiffrement de Laravel. La changer rend illisibles les données chiffrées : pour la remplacer, mettre l'ancienne dans `APP_PREVIOUS_KEYS` | oui | **oui** | En local, dans `backend/` : `php artisan key:generate --show` | secret |
 | `APP_URL` | Adresse publique de l'API (liens générés) | oui | non | `https://smartq-api-bj-6x1k.onrender.com` (adresse donnée par Render) | secret (`sync: false`) |
-| `FRONTEND_URL` | Site web : lien des e-mails « mot de passe oublié », origine CORS par défaut | oui | non | URL du projet Vercel | secret (`sync: false`) |
-| `CORS_ALLOWED_ORIGINS` | Origines web autorisées, séparées par des virgules, sans `/` final. Vide : `FRONTEND_URL` seul. Jamais `*` | non | non | URL(s) du site | secret (`sync: false`) |
+| `FRONTEND_URL` | Site web : lien des e-mails « mot de passe oublié », origine CORS par défaut | oui | non | `https://smartq.cunafrik.com` | secret (`sync: false`) |
+| `CORS_ALLOWED_ORIGINS` | Origines web autorisées, séparées par des virgules, sans `/` final. Vide : `FRONTEND_URL` seul. Jamais `*` | non | non | `https://smartq.cunafrik.com,https://smartq-xi.vercel.app` | secret (`sync: false`) |
 | `APP_TIMEZONE` | Fuseau des horaires d'ouverture | oui | non | `Africa/Porto-Novo` | `render.yaml` |
 | `APP_LOCALE` | Langue des messages | oui | non | `fr` | `render.yaml` |
 | `LOG_CHANNEL` | Journaux sur la sortie d'erreur (onglet **Logs** de Render) | oui | non | `stderr` | `render.yaml` |

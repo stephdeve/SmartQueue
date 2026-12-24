@@ -10,10 +10,10 @@ return [
     | Le frontend (Vercel) et le mobile (Expo) doivent pouvoir appeler l'API.
     |
     | En production, remplacer '*' par les domaines exacts :
-    |   'allowed_origins' => ['https://smartqueue-app.vercel.app'],
+    |   'allowed_origins' => ['https://smartq.cunafrik.com'],
     |
     | Pour lire ces valeurs depuis .env :
-    |   CORS_ALLOWED_ORIGINS=https://smartqueue-app.vercel.app,https://autre-domaine.com
+    |   CORS_ALLOWED_ORIGINS=https://smartq.cunafrik.com,https://autre-domaine.com
     */
 
     'paths' => ['api/*', 'broadcasting/auth', 'sanctum/csrf-cookie'],

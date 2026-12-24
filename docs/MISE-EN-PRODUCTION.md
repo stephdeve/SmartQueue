@@ -192,7 +192,7 @@ session SmartQ. Aucune clé ni aucun secret n'est dans l'app.
    qui l'utilise échoue (« No matching client found for package name »).
 5. **Google Cloud** (`console.cloud.google.com`, projet `smartqueue-919a1`) →
    **Google Auth Platform** (ou **API et services → Écran de consentement OAuth**) :
-   nom « SmartQ », adresse d'assistance, lien `https://<site>/confidentialite`, type
+   nom « SmartQ », adresse d'assistance, lien `https://smartq.cunafrik.com/confidentialite`, type
    externe, puis statut de publication **En production**. En mode « Test », seuls les
    comptes de test déclarés peuvent se connecter. Les champs d'application demandés
    (`openid`, `email`, `profile`) ne demandent pas de validation par Google.
@@ -252,6 +252,17 @@ Même projet `smartqueue-919a1`.
 
 ## 8. Site web (Vercel)
 
+Site : **https://smartq.cunafrik.com**. C'est le projet Vercel `smartq` de votre compte
+(également `smartq-xi.vercel.app`), avec le dossier racine `frontend`, l'installation
+`npm ci` et la sortie `dist`. Le domaine passe par un enregistrement `CNAME smartq` dans
+la zone DNS de `cunafrik.com` chez Hostinger, vers la cible indiquée par Vercel
+(projet → **Domains**).
+
+Le projet n'est pas encore relié à GitHub. Pour qu'un push sur `main` redéploie le
+site, installer l'application Vercel sur GitHub (github.com/apps/vercel, accès au
+dépôt `SmartQueue`), puis projet → **Settings** → **Git** → **Connect**. En attendant,
+déployer depuis un poste avec `npx vercel deploy --prod`.
+
 Variables du projet Vercel (voir `frontend/.env.example`), puis redéployer :
 
 | Variable | Valeur |
@@ -266,9 +277,11 @@ Variables du projet Vercel (voir `frontend/.env.example`), puis redéployer :
 Ces deux valeurs restent hors de Git : le dépôt est public, et des robots y
 ramassent les adresses e-mail. Elles n'apparaissent que sur les pages du site.
 
-Pages publiques à déclarer dans les stores : `https://<site>/confidentialite` et
-`https://<site>/suppression-compte`. Reporter ensuite l'URL du site dans
-`FRONTEND_URL` et `CORS_ALLOWED_ORIGINS` sur Render.
+Pages publiques à déclarer dans les stores : `https://smartq.cunafrik.com/confidentialite`
+et `https://smartq.cunafrik.com/suppression-compte`. Sur Render, `FRONTEND_URL` vaut
+`https://smartq.cunafrik.com`, et `CORS_ALLOWED_ORIGINS` admet ce domaine et
+`https://smartq-xi.vercel.app`. Si l'adresse du site change, la reporter dans ces deux
+variables.
 
 ## 9. Builds de l'application (EAS)
 
@@ -290,7 +303,7 @@ for env in development preview production; do
   eas env:create --environment $env --name GOOGLE_SERVICES_JSON --type file --value ./google-services.json --visibility secret
   eas env:create --environment $env --name GOOGLE_SERVICES_INFO_PLIST --type file --value ./GoogleService-Info.plist --visibility secret
   eas env:create --environment $env --name EXPO_PUBLIC_REVERB_APP_KEY --value '<REVERB_APP_KEY>' --visibility plaintext
-  eas env:create --environment $env --name EXPO_PUBLIC_PRIVACY_URL --value 'https://<site>/confidentialite' --visibility plaintext
+  eas env:create --environment $env --name EXPO_PUBLIC_PRIVACY_URL --value 'https://smartq.cunafrik.com/confidentialite' --visibility plaintext
   eas env:create --environment $env --name EXPO_PUBLIC_SUPPORT_EMAIL --value '<votre adresse Gmail de contact>' --visibility plaintext
 done
 ```
@@ -340,8 +353,8 @@ done
 4. Accepter la **signature d'application par Google Play**, puis ajouter sa SHA-1
    à l'app Android de Firebase (section 5, étape 2).
 5. **Contenu de l'application** :
-   - Règles de confidentialité : `https://<site>/confidentialite`.
-   - Suppression des données : `https://<site>/suppression-compte` ; la suppression
+   - Règles de confidentialité : `https://smartq.cunafrik.com/confidentialite`.
+   - Suppression des données : `https://smartq.cunafrik.com/suppression-compte` ; la suppression
      se fait aussi dans l'app (Profil → Informations personnelles).
    - Accès à l'application : fournir un compte usager de démonstration créé par
      l'inscription normale de l'app (e-mail + mot de passe), et décrire le parcours
@@ -372,7 +385,7 @@ done
 
 1. **Apps → +** : nom SmartQ, bundle `com.stephdeve.smartq`, SKU au choix.
 2. **Confidentialité de l'app** (« étiquettes » de confidentialité) : URL
-   `https://<site>/confidentialite` ; données **liées à l'utilisateur**, utilisées
+   `https://smartq.cunafrik.com/confidentialite` ; données **liées à l'utilisateur**, utilisées
    pour le fonctionnement de l'app, **aucun suivi publicitaire** :
    coordonnées (nom, e-mail, téléphone), localisation précise et approximative,
    identifiants (identifiant d'utilisateur, identifiant de l'appareil pour les
@@ -458,3 +471,6 @@ done
     service « SmartQueue » (Oregon, jamais démarré, sans données) est supprimé.
 12. **Régions** : base Supabase en Irlande (`eu-west-1`), API à Francfort, la région
     Render la plus proche.
+13. **Site web** : `smartqueue-app.vercel.app` n'est pas dans votre compte Vercel et
+    appelait encore l'ancienne API Railway. Le site est déployé dans un nouveau projet
+    Vercel de votre compte (`smartq`), sous `https://smartq.cunafrik.com`.
