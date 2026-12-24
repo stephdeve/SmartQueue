@@ -1,6 +1,7 @@
 /* global __dirname */
 const fs = require('fs');
 const path = require('path');
+const { withAndroidManifest } = require('expo/config-plugins');
 
 // Chemin du fichier Firebase Android (google-services.json).
 // Requis pour que FCM s'initialise dans le build natif : sans lui,
@@ -82,6 +83,24 @@ const googleIosClientId =
 const googleIosUrlScheme = `com.googleusercontent.apps.${googleIosClientId.replace('.apps.googleusercontent.com', '')}`;
 
 // `config` contient la section "expo" d'app.json.
+// expo-notifications déclare la couleur des notifications FCM, que le module natif
+// @react-native-firebase/messaging déclare aussi (@color/white) : sans
+// tools:replace, la fusion du manifeste Android échoue. Le plugin de RN Firebase
+// ne pose pas toujours cet attribut (build sans google-services.json notamment).
+// Placé en tête des plugins pour passer après expo-notifications (les modifications
+// du manifeste s'appliquent dans l'ordre inverse des plugins).
+const withNotificationColorOverride = (config) =>
+  withAndroidManifest(config, (cfg) => {
+    const manifest = cfg.modResults.manifest;
+    manifest.$['xmlns:tools'] = manifest.$['xmlns:tools'] || 'http://schemas.android.com/tools';
+    for (const item of manifest.application?.[0]?.['meta-data'] ?? []) {
+      if (item.$['android:name'] === 'com.google.firebase.messaging.default_notification_color') {
+        item.$['tools:replace'] = 'android:resource';
+      }
+    }
+    return cfg;
+  });
+
 module.exports = ({ config }) => ({
   ...config,
   extra: {
@@ -103,6 +122,7 @@ module.exports = ({ config }) => ({
     // (src/components/map/SmartMap.tsx), sans compte de facturation.
   },
   plugins: [
+    withNotificationColorOverride,
     ...(config.plugins || []),
     ['@react-native-google-signin/google-signin', { iosUrlScheme: googleIosUrlScheme }],
     ...(firebaseEnabled
