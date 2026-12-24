@@ -58,6 +58,9 @@ final class GmailApiTransport extends AbstractTransport
 
         try {
             $response = $this->client->request('POST', self::SEND_URL, [
+                // Délais bornés : un envoi ne bloque jamais le worker plus de 30 s
+                'timeout' => 15,
+                'max_duration' => 30,
                 'auth_bearer' => $this->accessToken(),
                 'json' => ['raw' => rtrim(strtr(base64_encode($raw), '+/', '-_'), '=')],
             ]);
@@ -102,6 +105,8 @@ final class GmailApiTransport extends AbstractTransport
 
         try {
             $response = $this->client->request('POST', self::TOKEN_URL, [
+                'timeout' => 15,
+                'max_duration' => 30,
                 'body' => [
                     'client_id' => $this->clientId,
                     'client_secret' => $this->clientSecret,
@@ -118,9 +123,14 @@ final class GmailApiTransport extends AbstractTransport
         if ($status !== 200 || ! isset($body['access_token'])) {
             // invalid_grant : jeton d'actualisation révoqué ou expiré (accès retiré,
             // mot de passe Google changé, écran de consentement resté en « Test »).
+            // invalid_client : identifiant ou secret du client OAuth erroné.
+            $error = (string) ($body['error'] ?? 'HTTP '.$status);
             throw new TransportException(sprintf(
-                'Gmail : jeton d\'actualisation refusé (%s). Générez-en un nouveau (GMAIL_REFRESH_TOKEN).',
-                $body['error'] ?? 'HTTP '.$status,
+                'Gmail : jeton d\'actualisation refusé (%s). %s',
+                $error,
+                $error === 'invalid_client'
+                    ? 'Vérifiez GMAIL_CLIENT_ID et GMAIL_CLIENT_SECRET.'
+                    : 'Générez-en un nouveau (GMAIL_REFRESH_TOKEN).',
             ));
         }
 
