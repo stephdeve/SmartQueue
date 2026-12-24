@@ -6,7 +6,7 @@ valeur sensible se saisit dans la console concernée (Render, EAS, Vercel, GitHu
 
 | Élément | Où | Fichier de référence |
 |---|---|---|
-| API Laravel 13, worker, planificateur, WebSocket (Reverb) | Render, un seul service web gratuit, Docker, Francfort | `render.yaml`, `backend/Dockerfile`, `backend/docker/start.sh` |
+| API Laravel 13, worker, planificateur, WebSocket (Reverb) | Render, un seul service web gratuit, Docker, Francfort | `render.yaml`, `backend/Dockerfile`, `backend/docker/start.sh`, `backend/docker/supervisord.conf` |
 | Base PostgreSQL | Supabase (Session pooler) | `backend/.env.example` |
 | Fichiers (sons d'alerte, exports) | Supabase Storage, API S3 | `render.yaml` |
 | Site web (dashboards, pages légales) | Vercel | `frontend/.env.example`, `frontend/vercel.json` |
@@ -46,7 +46,8 @@ Ordre conseillé : 1 → 4 (serveur), 5 → 7 (Firebase, Apple), 8 (web),
    `postgresql://postgres.<ref>:<mot de passe>@aws-0-<région>.pooler.supabase.com:5432/postgres`
    (encoder les caractères spéciaux du mot de passe, par exemple `@` → `%40`).
    C'est `DB_URL` sur Render. Ne pas prendre la connexion directe : elle est en IPv6, que Render ne joint pas.
-3. **Storage** : créer deux buckets, `smartq-public` (public) et `smartq-private` (privé).
+3. **Storage** : créer le bucket `smartq-public`, en **Public** (sons d'alerte des
+   services). Aucun bucket privé n'est nécessaire : aucun fichier privé n'est stocké.
 4. **Storage → Settings → S3 Connection** : créer une clé d'accès.
    Valeurs pour Render : `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`,
    `AWS_ENDPOINT` = `https://<ref>.storage.supabase.co/storage/v1/s3`,
@@ -57,6 +58,10 @@ Ordre conseillé : 1 → 4 (serveur), 5 → 7 (Firebase, Apple), 8 (web),
    `db:wipe` ni `db:seed` sur cette base.
 
 ## 2. Render (API)
+
+Fonctionnement détaillé (démarrage, arrêt, worker, planificateur, temps réel, limites
+du plan gratuit) : [DEPLOIEMENT-RENDER.md](DEPLOIEMENT-RENDER.md). Chaque variable :
+[VARIABLES-ENVIRONNEMENT-RENDER.md](VARIABLES-ENVIRONNEMENT-RENDER.md).
 
 1. **New → Blueprint**, choisir le dépôt : Render lit `render.yaml`. Le service suit
    la branche `main` : fusionner `release/beta` dans `main` pour déployer.
@@ -77,8 +82,9 @@ Ordre conseillé : 1 → 4 (serveur), 5 → 7 (Firebase, Apple), 8 (web),
 | `APPLE_CLIENT_IDS`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` | section 7 |
 
 3. Les autres valeurs sont déjà fixées dans `render.yaml` : `APP_DEBUG=false`,
-   `QUEUE_CONNECTION=database`, `SMS_ENABLED=false`, migrations, worker,
-   planificateur et Reverb lancés par `start.sh`.
+   `QUEUE_CONNECTION=database`, `SMS_ENABLED=false`. Au démarrage, `start.sh`
+   construit les caches et lance les migrations, puis supervisord lance et surveille
+   Apache, le worker, le planificateur et Reverb.
 4. Vérifier après le déploiement : `https://<api>/up` répond 200 et
    `https://<api>/api/config` renvoie `"sms_available": false`.
 5. **Adresse de l'API** : `https://smartq-api.onrender.com` est l'adresse définitive,
