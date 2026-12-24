@@ -39,6 +39,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Production : migrate:fresh, refresh, reset, rollback et db:wipe sont refusés
+        // (aucune commande ne peut effacer les données de la base Supabase).
+        DB::prohibitDestructiveCommands($this->app->isProduction());
+
         // Limite générale de toutes les routes /api (bootstrap/app.php : throttleApi).
         // Large pour un usager connecté : le tableau de bord agent rafraîchit toutes les
         // 10 s et un ticket appelé interroge toutes les 5 s. Les visiteurs sont comptés
