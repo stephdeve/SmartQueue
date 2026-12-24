@@ -99,11 +99,8 @@ module.exports = ({ config }) => ({
     // N'ajoute la clé que si le fichier existe, pour ne pas casser les builds
     // (prebuild / EAS) quand google-services.json n'est pas encore fourni.
     ...(hasAndroidFirebase ? { googleServicesFile: androidGoogleServices } : {}),
-    config: {
-      googleMaps: {
-        apiKey: process.env.EXPO_PUBLIC_GOOGLE_MAPS_KEY || '',
-      },
-    },
+    // Pas de clé Google Maps : la carte passe par MapLibre et OpenFreeMap
+    // (src/components/map/SmartMap.tsx), sans compte de facturation.
   },
   plugins: [
     ...(config.plugins || []),

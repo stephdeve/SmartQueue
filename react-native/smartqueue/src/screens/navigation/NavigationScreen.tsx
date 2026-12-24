@@ -9,7 +9,7 @@ import {
   Platform,
   Linking,
 } from "react-native";
-import MapView, { Marker, Polyline, PROVIDER_DEFAULT } from "react-native-maps";
+import MapView, { Marker, Polyline } from "../../components/map/SmartMap";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import * as Haptics from "expo-haptics";
@@ -270,7 +270,6 @@ export const NavigationScreen: React.FC = () => {
         {userLocation ? (
           <MapView
             ref={mapRef}
-            provider={PROVIDER_DEFAULT}
             style={styles.map}
             initialRegion={{
               latitude: userLocation.latitude,
@@ -279,7 +278,6 @@ export const NavigationScreen: React.FC = () => {
               longitudeDelta: 0.01,
             }}
             showsUserLocation={true}
-            showsMyLocationButton={false}
             followsUserLocation={false}
             onPanDrag={() => setIsFollowingUser(false)}
           >
@@ -326,7 +324,6 @@ export const NavigationScreen: React.FC = () => {
                 coordinates={routeCoordinates}
                 strokeColor={colors.primary}
                 strokeWidth={4}
-                lineDashPattern={[0]} // Solid line
               />
             )}
           </MapView>

@@ -14,12 +14,7 @@ import {
   Platform,
   StyleSheet,
 } from "react-native";
-import MapView, {
-  Marker,
-  Polyline,
-  PROVIDER_DEFAULT,
-  Region,
-} from "react-native-maps";
+import MapView, { Marker, Polyline, type Region } from "../../components/map/SmartMap";
 import { useGeolocation } from "../../hooks/useGeolocation";
 import { useCustomAlert } from "../../hooks/useCustomAlert";
 import { establishmentsApi, Establishment } from "../../api/establishmentsApi";
