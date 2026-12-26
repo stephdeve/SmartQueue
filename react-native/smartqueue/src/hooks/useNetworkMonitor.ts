@@ -17,8 +17,14 @@ import { useOfflineStore } from '../store/offlineStore'
 import { useTicketStore } from '../store/ticketStore'
 import { useAuthStore } from '../store/authStore'
 
+// Hors ligne seulement si aucun réseau n'est connecté. On n'utilise pas
+// isInternetReachable : sur Android il reprend la validation de Google
+// (NET_CAPABILITY_VALIDATED), qui échoue sur certains réseaux mobiles alors
+// qu'Internet et l'API répondent ; l'app se croyait alors hors ligne
+// (bannière rouge, boutons Rappel et Reporter désactivés).
+// isConnected vaut null tant que l'état est inconnu : on reste en ligne.
 const isReachable = (state: NetInfoState): boolean =>
-  !!(state.isConnected && state.isInternetReachable !== false)
+  state.isConnected !== false
 
 export const useNetworkMonitor = () => {
   const wasOnlineRef = useRef<boolean>(true)
