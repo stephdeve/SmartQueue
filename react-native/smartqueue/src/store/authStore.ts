@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -248,6 +249,25 @@ export const useAuth = () => {
     userPhone: authStore.user?.phone || "",
     memberSince: authStore.user?.created_at || "",
   };
+};
+
+// La session est relue depuis AsyncStorage de façon asynchrone : au premier
+// rendu, isAuthenticated vaut toujours false. Les écrans qui choisissent une
+// route au démarrage doivent attendre la fin de cette relecture.
+export const useAuthHydrated = (): boolean => {
+  const [hydrated, setHydrated] = useState(() =>
+    useAuthStore.persist.hasHydrated(),
+  );
+
+  useEffect(() => {
+    if (useAuthStore.persist.hasHydrated()) {
+      setHydrated(true);
+      return;
+    }
+    return useAuthStore.persist.onFinishHydration(() => setHydrated(true));
+  }, []);
+
+  return hydrated;
 };
 
 export default useAuthStore;
