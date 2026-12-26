@@ -20,10 +20,11 @@
  * L'overlay temps réel (OverlayCalledTicket via useTicketSocket) continue de
  * fonctionner indépendamment ; les deux systèmes coexistent.
  */
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Platform } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Notifications from "expo-notifications";
-import { useRouter } from "expo-router";
+import { useRouter, useSegments } from "expo-router";
 import {
   ANDROID_CALLS_CHANNEL_ID,
   ANDROID_DEFAULT_CHANNEL_ID,
@@ -33,10 +34,49 @@ import {
   onFirebaseForegroundMessage,
   onFirebaseTokenRefresh,
 } from "../utils/firebaseMessaging";
-import { useAuth } from "../store/authStore";
+import { useAuth, useAuthHydrated } from "../store/authStore";
 import axiosClient from "../api/axiosClient";
 
 const TICKET_CALLED_CATEGORY = "ticket_called";
+
+// Taps déjà traités. Android garde la dernière réponse en mémoire et
+// rejoue l'intent d'origine quand l'app est rouverte depuis les applis
+// récentes : sans ce repère, chaque démarrage ouvrait de nouveau la page
+// visée par une ancienne notification (souvent « Notifications »).
+const HANDLED_RESPONSES_KEY = "notifications:handled-responses";
+const HANDLED_RESPONSES_MAX = 20;
+const handledThisSession = new Set<string>();
+
+const responseKey = (response: Notifications.NotificationResponse) =>
+  `${response.notification.request.identifier}|${response.notification.date}|${response.actionIdentifier}`;
+
+/** Vrai la première fois qu'on voit ce tap ; le marque comme traité. */
+async function claimResponse(
+  response: Notifications.NotificationResponse,
+): Promise<boolean> {
+  const key = responseKey(response);
+  if (handledThisSession.has(key)) return false;
+  handledThisSession.add(key);
+
+  try {
+    Notifications.clearLastNotificationResponse();
+  } catch {
+    // module natif trop ancien : le repère enregistré suffit
+  }
+
+  try {
+    const raw = await AsyncStorage.getItem(HANDLED_RESPONSES_KEY);
+    const handled: string[] = raw ? JSON.parse(raw) : [];
+    if (handled.includes(key)) return false;
+    await AsyncStorage.setItem(
+      HANDLED_RESPONSES_KEY,
+      JSON.stringify([key, ...handled].slice(0, HANDLED_RESPONSES_MAX)),
+    );
+  } catch {
+    // stockage indisponible : on traite le tap une fois pour cette session
+  }
+  return true;
+}
 
 async function registerNotificationCategories() {
   try {
@@ -114,7 +154,9 @@ function navigateFromNotification(
 
 export default function NotificationsProvider() {
   const router = useRouter();
+  const segments = useSegments();
   const { isAuthenticated } = useAuth();
+  const authHydrated = useAuthHydrated();
   const {
     checkPermission,
     requestPermission,
@@ -202,52 +244,60 @@ export default function NotificationsProvider() {
     registerNotificationCategories();
   }, []);
 
+  // Destination en attente : on ne navigue qu'une fois la session relue et la
+  // redirection de démarrage (app/index.tsx) faite, sinon cette redirection
+  // et la nôtre se chevauchent.
+  const [pendingData, setPendingData] = useState<Record<string, any> | null>(
+    null,
+  );
+  const startupRedirectDone = segments.length > 0;
+
+  const handleResponse = useCallback(
+    async (response: Notifications.NotificationResponse) => {
+      if (!(await claimResponse(response))) return;
+
+      if (
+        response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER
+      ) {
+        await handleNotificationAction(response);
+        return;
+      }
+
+      const data = response.notification.request.content.data as
+        | Record<string, any>
+        | undefined;
+      if (data) setPendingData(data);
+    },
+    [],
+  );
+
+  useEffect(() => {
+    if (!pendingData || !authHydrated || !startupRedirectDone) return;
+    // Déconnecté : la page visée exige une session, on reste sur la connexion.
+    if (isAuthenticated) navigateFromNotification(router, pendingData);
+    setPendingData(null);
+  }, [pendingData, authHydrated, startupRedirectDone, isAuthenticated, router]);
+
   // Tap sur une notification quand l'app est en arrière-plan.
   useEffect(() => {
     const sub = Notifications.addNotificationResponseReceivedListener(
-      async (response) => {
-        const isAction =
-          response.actionIdentifier !==
-          Notifications.DEFAULT_ACTION_IDENTIFIER;
-
-        if (isAction) {
-          await handleNotificationAction(response);
-          return;
-        }
-
-        const data = response.notification.request.content.data as Record<
-          string,
-          any
-        >;
-        navigateFromNotification(router, data);
+      (response) => {
+        handleResponse(response);
       },
     );
     return () => sub.remove();
-  }, [router]);
+  }, [handleResponse]);
 
-  // Tap sur une notification quand l'app était fermée/terminée.
+  // Tap sur une notification quand l'app était fermée.
   useEffect(() => {
-    let handled = false;
-    (async () => {
-      const last = await Notifications.getLastNotificationResponseAsync();
-      if (last && !handled) {
-        handled = true;
-        const isAction =
-          last.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER;
-
-        if (isAction) {
-          await handleNotificationAction(last);
-          return;
-        }
-
-        const data = last.notification.request.content.data as Record<
-          string,
-          any
-        >;
-        navigateFromNotification(router, data);
-      }
-    })();
-  }, [router]);
+    let last: Notifications.NotificationResponse | null = null;
+    try {
+      last = Notifications.getLastNotificationResponse();
+    } catch (err) {
+      console.warn("[Notifications] lecture du dernier tap:", err);
+    }
+    if (last) handleResponse(last);
+  }, [handleResponse]);
 
   return null;
 }
