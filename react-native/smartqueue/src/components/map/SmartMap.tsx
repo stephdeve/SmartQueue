@@ -121,8 +121,19 @@ export default class MapView extends React.Component<MapViewProps> {
     const { style, region, initialRegion, showsUserLocation, followsUserLocation, children } = this.props;
     const start = region ?? initialRegion;
 
+    // androidView="texture" : par défaut, Android dessine la carte dans une
+    // SurfaceView qui perce un trou dans la fenêtre de l'app ; ce trou peut
+    // dépasser la carte et laisser en noir l'en-tête et le bas de l'écran
+    // (constaté sur Explorer une fois les marqueurs posés). Une TextureView
+    // reste dans l'arbre des vues normal et n'a pas ce défaut.
     return (
-      <Map style={style} mapStyle={MAP_STYLE_URL} logo={false} onRegionWillChange={this.handleRegionWillChange}>
+      <Map
+        style={style}
+        mapStyle={MAP_STYLE_URL}
+        logo={false}
+        androidView="texture"
+        onRegionWillChange={this.handleRegionWillChange}
+      >
         <Camera
           ref={this.camera}
           initialViewState={start ? { center: toLngLat(start), zoom: zoomForRegion(start) } : undefined}
