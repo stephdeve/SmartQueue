@@ -6,6 +6,7 @@ import { useThemeColors } from '../../src/hooks/useThemeColors';
 import { useAuth } from '../../src/store/authStore';
 import { useCustomAlert } from '../../src/hooks/useCustomAlert';
 import axiosClient from '../../src/api/axiosClient';
+import { announcementsApi } from '../../src/api/announcementsApi';
 import { useFocusEffect } from '@react-navigation/native';
 
 const { width } = Dimensions.get('window');
@@ -57,6 +58,7 @@ export default function AgentHome() {
   const [refreshing, setRefreshing] = useState(false);
   const [isTogglingCounter, setIsTogglingCounter] = useState(false);
   const [weeklyPerformance, setWeeklyPerformance] = useState<PerformanceData | null>(null);
+  const [activeAnnouncements, setActiveAnnouncements] = useState<number | null>(null);
 
   const getGreeting = () => {
     const hour = new Date().getHours();
@@ -122,10 +124,21 @@ export default function AgentHome() {
     }
   };
 
+  // Nombre d'annonces en cours, pour rappeler qu'une suspension est peut-être active
+  const fetchAnnouncements = async () => {
+    try {
+      const list = await announcementsApi.listCurrent();
+      setActiveAnnouncements(list.length);
+    } catch {
+      setActiveAnnouncements(null);
+    }
+  };
+
   useFocusEffect(
     useCallback(() => {
       loadData();
       fetchWeeklyPerformance();
+      fetchAnnouncements();
     }, [user])
   );
 
@@ -133,7 +146,11 @@ export default function AgentHome() {
     setRefreshing(true);
     loadData();
     fetchWeeklyPerformance();
+    fetchAnnouncements();
   };
+
+  const navigateToAnnouncements = () =>
+    router.push(selectedService ? `/agent/announcements?serviceId=${selectedService.id}` : '/agent/announcements');
 
   const navigateToProfile = () => router.push('/agent/profile');
   const navigateToStats = () => router.push('/agent/stats');
@@ -370,6 +387,17 @@ export default function AgentHome() {
           <Ionicons name="chevron-forward" size={18} color="#FFF" />
         </TouchableOpacity>
 
+        <TouchableOpacity style={[styles.primaryAction, { backgroundColor: colors.warning }]} onPress={navigateToAnnouncements} activeOpacity={0.7}>
+          <Ionicons name="chatbox-ellipses-outline" size={22} color="#FFF" />
+          <Text style={styles.primaryActionText}>Annonces aux clients</Text>
+          {!!activeAnnouncements && (
+            <View style={styles.actionCount}>
+              <Text style={[styles.actionCountText, { color: colors.warning }]}>{activeAnnouncements} en cours</Text>
+            </View>
+          )}
+          <Ionicons name="chevron-forward" size={18} color="#FFF" />
+        </TouchableOpacity>
+
         <TouchableOpacity style={[styles.primaryAction, { backgroundColor: '#8B5CF6' }]} onPress={navigateToStats} activeOpacity={0.7}>
           <Ionicons name="stats-chart-outline" size={22} color="#FFF" />
           <Text style={styles.primaryActionText}>Statistiques</Text>
@@ -503,6 +531,8 @@ const styles = StyleSheet.create({
   
   primaryAction: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, paddingHorizontal: 16, borderRadius: 14, marginBottom: 10, gap: 10 },
   primaryActionText: { flex: 1, color: '#FFF', fontSize: 15, fontWeight: '600' },
+  actionCount: { backgroundColor: '#FFF', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 },
+  actionCountText: { fontSize: 11, fontWeight: '700' },
   
   actionRow: { flexDirection: 'row', gap: 10, justifyContent: 'center' ,alignItems:'center',},
   smallAction: { flex: 1, alignItems: 'center', paddingVertical: 14, borderRadius: 14, borderWidth: 1, gap: 6 },

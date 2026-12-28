@@ -170,6 +170,12 @@ export default function AgentTabLayout() {
           href: null,
         }}
       />
+      <Tabs.Screen
+        name="announcements"
+        options={{
+          href: null,
+        }}
+      />
     </Tabs>
   );
 }
