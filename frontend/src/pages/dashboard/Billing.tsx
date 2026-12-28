@@ -39,7 +39,7 @@ interface PaymentRow {
 
 interface SubscriptionInfo {
   plan: string
-  plan_details: { name: string; price_from?: boolean } | null
+  plan_details: { name: string } | null
   status: 'trial' | 'active' | 'past_due' | 'canceled'
   billing_cycle: Cycle
   current_period_end: string | null
@@ -181,7 +181,6 @@ export default function Billing() {
   const sub = data?.subscription ?? null
   const running =
     !!sub && (sub.status === 'trial' || sub.status === 'active') && !!sub.current_period_end && new Date(sub.current_period_end) > new Date()
-  const onQuote = !!sub?.plan_details?.price_from
 
   const pay = async () => {
     if (!selected) return
@@ -254,9 +253,7 @@ export default function Billing() {
             </p>
           </div>
 
-          {onQuote ? (
-            <ContactBlock text="Votre offre Enterprise est sur devis : l'équipe SmartQ vous envoie le montant et les modalités de règlement." />
-          ) : !data.online_payment || plans.length === 0 ? (
+          {!data.online_payment || plans.length === 0 ? (
             <ContactBlock text="Le paiement en ligne ouvre très bientôt. En attendant, contactez l'équipe SmartQ pour régler votre abonnement : il est activé dès réception." />
           ) : (
             <>
@@ -268,7 +265,7 @@ export default function Billing() {
 
               <fieldset>
                 <legend className="text-sm font-medium text-foreground mb-2">Offre</legend>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {plans.map((p) => {
                     const monthly = data.options.find((o) => o.plan === p.id && o.billing_cycle === 'month')
                     const active = plan === p.id

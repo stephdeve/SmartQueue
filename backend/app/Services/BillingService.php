@@ -38,12 +38,12 @@ class BillingService
     {
     }
 
-    /** Une offre « à partir de » (sur devis) ne se règle pas en ligne. */
+    /** Toutes les offres du catalogue se règlent en ligne, à leur prix affiché. */
     public static function isPayableOnline(?string $plan): bool
     {
         $details = SubscriptionService::plan($plan);
 
-        return $details !== null && empty($details['price_from']) && (int) ($details['monthly_price'] ?? 0) > 0;
+        return $details !== null && (int) ($details['monthly_price'] ?? 0) > 0;
     }
 
     public static function amountFor(string $plan, string $cycle): int
@@ -85,9 +85,7 @@ class BillingService
             throw ValidationException::withMessages(['billing_cycle' => 'Périodicité inconnue.']);
         }
         if (!self::isPayableOnline($plan)) {
-            throw ValidationException::withMessages([
-                'plan' => 'Cette offre est sur devis : contactez l\'équipe SmartQ pour la régler.',
-            ]);
+            throw ValidationException::withMessages(['plan' => 'Offre inconnue.']);
         }
         if (!FedaPayClient::isConfigured()) {
             throw ValidationException::withMessages([

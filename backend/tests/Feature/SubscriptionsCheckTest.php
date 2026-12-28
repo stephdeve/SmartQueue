@@ -129,14 +129,14 @@ class SubscriptionsCheckTest extends TestCase
         });
     }
 
-    public function test_enterprise_amount_is_on_quote(): void
+    public function test_enterprise_amount_is_its_catalog_price(): void
     {
         $this->subscription('trial', '2027-01-15 10:00:00', 'enterprise');
         $this->run_check();
 
         Notification::assertSentTo($this->admin, SubscriptionReminder::class, fn ($n) => str_contains(
             implode(' ', $n->toMail($this->admin)->introLines),
-            'Montant : selon votre devis (à partir de 90 000 FCFA par mois).'
+            'Montant : 90 000 FCFA par mois.'
         ));
     }
 

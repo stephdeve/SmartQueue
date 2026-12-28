@@ -115,7 +115,7 @@ class BillingTest extends TestCase
         return $extra + ['status' => 'approved', 'amount' => $payment->amount, 'merchant_reference' => $payment->reference];
     }
 
-    public function test_billing_lists_server_side_amounts_and_hides_quote_only_offers(): void
+    public function test_billing_lists_server_side_amounts_for_every_offer(): void
     {
         $this->subscription('trial', '2027-01-23 10:00:00');
         Sanctum::actingAs($this->admin);
@@ -130,7 +130,8 @@ class BillingTest extends TestCase
         $this->assertSame(384000, $options['starter-year']['amount']);
         $this->assertSame(60000, $options['professional-month']['amount']);
         $this->assertSame(576000, $options['professional-year']['amount']);
-        $this->assertFalse($options->has('enterprise-month'));
+        $this->assertSame(90000, $options['enterprise-month']['amount']);
+        $this->assertSame(864000, $options['enterprise-year']['amount']);
     }
 
     public function test_without_a_fedapay_key_online_payment_is_closed(): void
@@ -145,13 +146,22 @@ class BillingTest extends TestCase
         $this->assertSame(0, Payment::count());
     }
 
-    public function test_enterprise_is_on_quote_and_cannot_be_paid_online(): void
+    public function test_enterprise_is_paid_online_at_its_catalog_price(): void
+    {
+        $payment = $this->checkout('enterprise', 'month');
+
+        $this->assertSame(90000, $payment->amount);
+        Http::assertSent(fn (HttpRequest $r) => $r->url() === self::API.'/transactions' && $r['amount'] === 90000);
+    }
+
+    public function test_unknown_offer_is_refused(): void
     {
         Sanctum::actingAs($this->admin);
 
-        $this->postJson('/api/admin/billing/checkout', ['plan' => 'enterprise', 'billing_cycle' => 'month'])
+        $this->postJson('/api/admin/billing/checkout', ['plan' => 'gratuit', 'billing_cycle' => 'month'])
             ->assertStatus(422)
             ->assertJsonValidationErrors('plan', 'error.details');
+        $this->assertSame(0, Payment::count());
     }
 
     public function test_checkout_creates_the_transaction_with_the_server_amount(): void

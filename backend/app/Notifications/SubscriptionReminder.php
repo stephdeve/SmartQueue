@@ -66,7 +66,7 @@ class SubscriptionReminder extends Notification implements ShouldQueue
         $amount = $this->amountLine($sub, $plan);
         $billing = "{$frontend}/dashboard/billing";
         // Paiement en ligne ouvert (clé FedaPay configurée) : Mobile Money ou carte
-        $online = FedaPayClient::isConfigured() && empty($plan['price_from']);
+        $online = FedaPayClient::isConfigured();
         $action = $online ? 'Régler en ligne' : 'Voir comment régler';
         $how = $online ? ' Le règlement se fait en ligne, par Mobile Money ou carte bancaire.' : '';
 
@@ -101,9 +101,6 @@ class SubscriptionReminder extends Notification implements ShouldQueue
             return '';
         }
         $fmt = fn (int $v) => number_format($v, 0, ',', ' ').' FCFA';
-        if (!empty($plan['price_from'])) {
-            return 'Montant : selon votre devis (à partir de '.$fmt((int) $plan['monthly_price']).' par mois).';
-        }
         $cycle = (string) ($sub->meta['billing_cycle'] ?? 'month');
         $monthly = SubscriptionService::monthlyAmount($sub->plan, $cycle);
 
