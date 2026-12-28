@@ -63,7 +63,7 @@ class ProductionReadinessTest extends TestCase
             ->assertJsonPath('plans.0.id', 'starter')
             ->assertJsonPath('plans.0.monthly_price', 40000)
             ->assertJsonPath('plans.0.limits.agents', 3)
-            ->assertJsonPath('plans.2.price_from', true);
+            ->assertJsonPath('plans.2.price_from', false);
     }
 
     public function test_subscription_request_opens_a_trial_and_cannot_self_declare_payment(): void

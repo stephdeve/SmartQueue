@@ -67,9 +67,9 @@ return [
         'enterprise' => [
             'name' => 'Enterprise',
             'monthly_price' => 90000,
-            // Affiché « à partir de » : tarif sur devis pour plusieurs agences
-            'price_from' => true,
-            'description' => 'Pour les réseaux de plusieurs agences, sur devis',
+            // Prix ferme, payable en ligne comme les autres offres
+            'price_from' => false,
+            'description' => 'Pour les réseaux de plusieurs agences',
             'popular' => false,
             'limits' => ['agents' => null, 'services' => null, 'tickets_per_day' => null],
             'features' => [
@@ -79,7 +79,6 @@ return [
                 'Toutes les fonctions de Professional',
                 'Formation de vos équipes incluse',
                 'Interlocuteur dédié',
-                'Tarif sur devis pour plusieurs agences',
             ],
         ],
     ],
