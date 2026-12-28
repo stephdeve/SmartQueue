@@ -1049,7 +1049,7 @@ export const LiveTicketScreen: React.FC<LiveTicketScreenProps> = ({
         <Animated.View style={{ opacity: fadeAnim, transform: [{ translateY: slideAnim }] }}>
           {/* Annonces de l'établissement pour ce service (panne, fermeture…) */}
           {(displayTicket?.announcements ?? []).map(a => (
-            <AnnouncementBanner key={a.id} announcement={a} />
+            <AnnouncementBanner key={a.id} announcement={a} forTicketHolder />
           ))}
 
           {renderPositionCard()}

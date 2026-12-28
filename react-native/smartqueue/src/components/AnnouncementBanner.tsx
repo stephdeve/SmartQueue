@@ -51,10 +51,12 @@ interface Props {
   announcement: Announcement;
   /** Affiche le nom du service quand l'annonce ne concerne qu'un service. */
   showService?: boolean;
+  /** Écran d'un ticket déjà pris : rassurer, ce ticket reste valable. */
+  forTicketHolder?: boolean;
 }
 
 /** Bandeau d'annonce d'un établissement (fiche, ticket en cours). */
-export default function AnnouncementBanner({ announcement, showService = true }: Props) {
+export default function AnnouncementBanner({ announcement, showService = true, forTicketHolder = false }: Props) {
   const colors = useThemeColors();
   const colorFor = useAnnouncementColor();
   const tint = colorFor(announcement.type);
@@ -86,7 +88,9 @@ export default function AnnouncementBanner({ announcement, showService = true }:
         {announcement.blocks_tickets && (
           <View style={[styles.chip, { backgroundColor: colors.danger + "18" }]}>
             <Ionicons name="ban" size={12} color={colors.danger} />
-            <Text style={[styles.chipText, { color: colors.danger }]}>Prise de ticket suspendue</Text>
+            <Text style={[styles.chipText, { color: colors.danger }]}>
+              {forTicketHolder ? "Nouveaux tickets suspendus · votre ticket reste valable" : "Prise de ticket suspendue"}
+            </Text>
           </View>
         )}
       </View>
@@ -118,11 +122,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     alignSelf: "flex-start",
+    maxWidth: "100%",
     gap: 5,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 8,
     marginTop: 8,
   },
-  chipText: { fontSize: 12, fontWeight: "600" },
+  chipText: { fontSize: 12, fontWeight: "600", flexShrink: 1 },
 });

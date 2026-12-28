@@ -21,6 +21,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useFocusEffect } from "@react-navigation/native";
 import * as Haptics from "expo-haptics";
+import AnnouncementBanner from "../../components/AnnouncementBanner";
+import type { Announcement } from "../../api/announcementsApi";
 
 const { width } = Dimensions.get("window");
 
@@ -317,6 +319,12 @@ export const TicketsScreen: React.FC = () => {
     </Animated.View>
   );
 
+  const ticketAnnouncements = useMemo(() => {
+    const byId = new Map<number, Announcement>();
+    activeTickets.forEach(t => (t.announcements ?? []).forEach(a => byId.set(a.id, a)));
+    return [...byId.values()];
+  }, [activeTickets]);
+
   const renderActiveTicket = () => {
     const isSpecialStatus = activeTicket?.status === "called" || activeTicket?.status === "present" || activeTicket?.status === "en_route";
     const queueLength = (activeTicket as any)?.queue_length || position || 1;
@@ -458,6 +466,10 @@ export const TicketsScreen: React.FC = () => {
           </View>
         ) : (
           <>
+            {/* Annonces des établissements où la personne a un ticket (panne, fermeture…) */}
+            {ticketAnnouncements.map(a => (
+              <AnnouncementBanner key={a.id} announcement={a} forTicketHolder />
+            ))}
             {hasActiveTicket ? renderActiveTicket() : renderEmptyState()}
             {renderOtherTickets()}
             {renderQuickActions()}
