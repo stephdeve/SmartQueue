@@ -233,7 +233,7 @@ const ActiveTicketCardCompact: React.FC<{
   return (
     <TouchableOpacity style={[styles.activeCard, { backgroundColor: colors.primary }]} onPress={onPress} activeOpacity={0.8}>
       <View style={styles.activeCardHeader}>
-        <View>
+        <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={styles.activeCardLabel}>Ticket actif</Text>
           <Text style={styles.activeCardName}>{activeTicket.establishment?.name || 'Établissement'}</Text>
           <Text style={[styles.activeCardService, { color: 'rgba(255,255,255,0.85)' }]}>
@@ -529,7 +529,7 @@ const styles = StyleSheet.create({
   activeCardLabel: { fontSize: 11, fontWeight: '600', color: 'rgba(255,255,255,0.7)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 4 },
   activeCardName: { fontSize: 15, fontWeight: '700', color: '#FFF',flexWrap: 'wrap',flexShrink: 1,width: '100%', },
   activeCardService: { fontSize: 12, marginTop: 2 },
-  activeCardNumber: { backgroundColor: 'rgba(255,255,255,0.2)', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12},
+  activeCardNumber: { backgroundColor: 'rgba(255,255,255,0.2)', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12, flexShrink: 0 },
   activeCardNumberText: { fontSize: 15, fontWeight: '800', color: '#FFF' },
   activeCardStats: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 14, padding: 12 },
   activeStat: { flex: 1, alignItems: 'center', gap: 4 },
