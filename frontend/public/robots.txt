@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /subscription
+Disallow: /reset-password
+
+Sitemap: https://smartq.cunafrik.com/sitemap.xml
