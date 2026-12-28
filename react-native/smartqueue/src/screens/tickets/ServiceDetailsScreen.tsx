@@ -21,6 +21,8 @@ import { Theme } from "../../theme";
 import { useThemeColors } from "../../hooks/useThemeColors";
 import { establishmentsApi, Establishment, AffluenceData, ServiceReviewsResponse, ServiceReview } from "../../api/establishmentsApi";
 import { ticketsApi } from "../../api/ticketsApi";
+import { Announcement, suspensionFor } from "../../api/announcementsApi";
+import AnnouncementBanner from "../../components/AnnouncementBanner";
 import { useAuth } from "../../store/authStore";
 import { useTicket } from "../../store/ticketStore";
 import { useSimpleNotification } from "../../hooks/useSimpleNotification";
@@ -54,6 +56,7 @@ interface ServiceData {
 
 interface EstablishmentData extends Omit<Establishment, "services"> {
   total_people_waiting?: number;
+  announcements?: Announcement[];
   services?: ServiceData[];
   opening_time?: string;
   closing_time?: string;
@@ -330,8 +333,25 @@ export const ServiceDetailsScreen: React.FC = () => {
     }
   }, [selectedServiceId, services]);
 
+  // Annonces de l'établissement : on montre celles de tout l'établissement et
+  // celles du service choisi. Une annonce qui suspend la prise de ticket grise
+  // le bouton (le serveur refuse aussi, c'est lui qui fait foi).
+  const announcements = (establishment?.announcements ?? []).filter(
+    a => a.service_id === null || a.service_id === selectedServiceId
+  );
+  const suspension = suspensionFor(establishment?.announcements, selectedServiceId);
+
   // Fonction pour rejoindre la file avec confirmation
   const confirmJoinQueue = () => {
+    if (suspension) {
+      showWarning(
+        "Prise de ticket suspendue",
+        `${suspension.title}\n\n${suspension.message}`,
+        "Compris",
+        () => {},
+      );
+      return;
+    }
     setShowConfirmAlert(true);
   };
 
@@ -614,6 +634,15 @@ export const ServiceDetailsScreen: React.FC = () => {
           contentContainerStyle={styles.scrollContentContainer}
         >
 
+          {/* Annonces de l'établissement */}
+          {announcements.length > 0 && (
+            <View style={styles.announcements}>
+              {announcements.map(a => (
+                <AnnouncementBanner key={a.id} announcement={a} />
+              ))}
+            </View>
+          )}
+
           {/* Stats Grid */}
           <View style={styles.statsGrid}>
             <StatCard
@@ -732,15 +761,22 @@ export const ServiceDetailsScreen: React.FC = () => {
             onPress={confirmJoinQueue}
             disabled={isJoining}
             activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: !!suspension || isJoining }}
           >
             <LinearGradient
-              colors={[colors.primary, colors.secondary]}
+              colors={suspension ? ["#8E8E93", "#8E8E93"] : [colors.primary, colors.secondary]}
               style={styles.joinButtonGradient}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
             >
               {isJoining ? (
                 <ActivityIndicator color="#FFF" />
+              ) : suspension ? (
+                <>
+                  <Ionicons name="ban" size={22} color="#FFF" />
+                  <Text style={styles.joinButtonText}>Prise de ticket suspendue</Text>
+                </>
               ) : (
                 <>
                   <Ionicons name="enter-outline" size={22} color="#FFF" />
@@ -1081,6 +1117,11 @@ const styles = StyleSheet.create({
   addressText: {
     fontSize: 13,
     flex: 1,
+  },
+  announcements: {
+    paddingHorizontal: 16,
+    marginTop: 15,
+    marginBottom: -3,
   },
   statsGrid: {
     flexDirection: "row",

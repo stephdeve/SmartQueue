@@ -36,6 +36,7 @@ import {
 } from "../utils/firebaseMessaging";
 import { useAuth, useAuthHydrated } from "../store/authStore";
 import axiosClient from "../api/axiosClient";
+import { announcementRoute } from "../api/announcementsApi";
 
 const TICKET_CALLED_CATEGORY = "ticket_called";
 
@@ -138,8 +139,11 @@ function navigateFromNotification(
 ) {
   if (!data) return;
   const ticketId = data.ticket_id ?? data.ticketId;
+  const announcement = announcementRoute(data);
   try {
-    if (ticketId) {
+    if (announcement) {
+      router.push(announcement);
+    } else if (ticketId) {
       router.push({
         pathname: "/(tabs)/live-ticket",
         params: { ticketId: String(ticketId) },

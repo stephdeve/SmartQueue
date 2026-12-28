@@ -16,6 +16,7 @@ import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { notificationsApi, Notification } from "../src/api/notificationsApi";
+import { announcementRoute } from "../src/api/announcementsApi";
 import { useCustomAlert } from "../src/hooks/useCustomAlert";
 import { useThemeColors } from "../src/hooks/useThemeColors";
 
@@ -160,6 +161,12 @@ export default function NotificationsScreen() {
       setUnreadCount(prev => Math.max(0, prev - 1));
     } catch { showError("Erreur", "Impossible de marquer comme lu"); }
   };
+  // Une annonce ouvre la fiche de l'établissement ; les autres sont juste marquées lues.
+  const handleOpen = (n: Notification) => {
+    if (!n.read_at) handleMarkAsRead(n.id);
+    const route = announcementRoute(n.data);
+    if (route) router.push(route);
+  };
   const handleMarkAllAsRead = async () => {
     if (unreadCount === 0) return;
     try {
@@ -283,7 +290,7 @@ export default function NotificationsScreen() {
                 date={date}
                 notifications={notifs}
                 colors={colors}
-                onPress={(n: Notification) => !n.read_at && handleMarkAsRead(n.id)}
+                onPress={handleOpen}
                 onDelete={handleDelete}
               />
             ))}

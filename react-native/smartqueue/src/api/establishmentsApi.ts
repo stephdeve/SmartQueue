@@ -1,4 +1,5 @@
 import axiosClient from './axiosClient';
+import type { Announcement } from './announcementsApi';
 
 // Types pour les établissements
 export interface Establishment {
@@ -15,6 +16,8 @@ export interface Establishment {
   updated_at: string;
   services?: Service[];
   services_count?: number;
+  /** Annonces en cours (panne, fermeture, information…). */
+  announcements?: Announcement[];
   crowd_level?: 'low' | 'moderate' | 'high';
   crowd_trend?: 'up' | 'down' | 'stable';
   avg_wait_min?: number;

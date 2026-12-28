@@ -35,6 +35,8 @@ import useExploreCacheStore, {
 import { useUnreadNotifications } from "../../hooks/useUnreadNotifications";
 import { CustomActionSheet } from "../../components/ui/CustomActionSheet";
 import { ActiveTicketCard } from "../../components/ActiveTicketCard";
+import { mostSevere } from "../../api/announcementsApi";
+import { ANNOUNCEMENT_ICONS, useAnnouncementColor } from "../../components/AnnouncementBanner";
 import { useFavorites } from "../../store/favoritesStore";
 
 const { width, height } = Dimensions.get("window");
@@ -284,6 +286,7 @@ const SEARCH_RADIUS_M = 50_000;
 
 export const ExploreScreen: React.FC = () => {
   const colors = useThemeColors();
+  const announcementColor = useAnnouncementColor();
   const { location, getCurrentPosition } = useGeolocation();
   const [placeName, setPlaceName] = useState<string | null>(null);
   const {
@@ -577,6 +580,9 @@ export const ExploreScreen: React.FC = () => {
     const servicesCount = item.services_count ?? 0;
     const markerColor = getMarkerColor(item.crowd_level, colors);
     const isFav = favoriteIds.includes(item.id);
+    const announcement = mostSevere(item.announcements);
+    const announcementTint = announcement ? announcementColor(announcement.type) : null;
+    const otherAnnouncements = (item.announcements?.length ?? 0) - 1;
 
     return (
       <TouchableOpacity
@@ -615,6 +621,15 @@ export const ExploreScreen: React.FC = () => {
               <Text style={[styles.statBadgeText, { color: colors.primary }]}>{item.people_waiting ?? 0} en attente</Text>
             </View>
           </View>
+          {announcement && announcementTint && (
+            <View style={[styles.announcementBadge, { backgroundColor: announcementTint + "14" }]}>
+              <Ionicons name={ANNOUNCEMENT_ICONS[announcement.type]} size={12} color={announcementTint} />
+              <Text style={[styles.announcementBadgeText, { color: announcementTint }]} numberOfLines={1}>
+                {announcement.title}
+                {otherAnnouncements > 0 ? ` (+${otherAnnouncements})` : ""}
+              </Text>
+            </View>
+          )}
         </View>
         <View style={styles.estCardRight}>
           <TouchableOpacity
@@ -878,6 +893,8 @@ const styles = StyleSheet.create({
   estStats: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 2 },
   statBadge: { flexDirection: "row", alignItems: "center", paddingHorizontal: 6, paddingVertical: 2, borderRadius: 5, gap: 3 },
   statBadgeText: { fontSize: 9, fontWeight: "500" },
+  announcementBadge: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", maxWidth: "100%", paddingHorizontal: 7, paddingVertical: 3, borderRadius: 6, gap: 4, marginTop: 5 },
+  announcementBadgeText: { fontSize: 11, fontWeight: "600", flexShrink: 1 },
   estCardRight: { alignItems: "flex-end", justifyContent: "center", marginLeft: 8 },
   favButton: { padding: 4 },
   favCountBadge: { minWidth: 16, height: 16, borderRadius: 8, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },

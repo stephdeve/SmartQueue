@@ -16,6 +16,10 @@ export interface Notification {
     action?: string;
     ticket_number?: string;
     estimated_minutes?: number;
+    /** « announcement » pour une annonce d'établissement. */
+    category?: string;
+    announcement_id?: number;
+    announcement_type?: string;
   };
 }
 

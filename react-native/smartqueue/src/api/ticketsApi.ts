@@ -1,3 +1,4 @@
+import type { Announcement } from "./announcementsApi";
 import axiosClient from "./axiosClient";
 import { Establishment, Service } from "./establishmentsApi";
 
@@ -55,6 +56,8 @@ export interface Ticket {
   updated_at: string;
   service?: Service;
   establishment?: Establishment;
+  /** Annonces en cours pour ce service (ticket actif de la personne connectée). */
+  announcements?: Announcement[];
 }
 
 export interface CreateTicketData {
