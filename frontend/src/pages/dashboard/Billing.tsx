@@ -21,6 +21,8 @@ interface BillingOption {
   billing_cycle: Cycle
   months: number
   amount: number
+  /** null : tickets illimités */
+  tickets_per_day: number | null
 }
 
 interface PaymentRow {
@@ -281,6 +283,13 @@ export default function Billing() {
                       >
                         <span className="block font-semibold text-foreground">{p.name}</span>
                         {monthly && <span className="block text-sm text-muted-foreground">{formatFcfa(monthly.amount)} / mois</span>}
+                        {monthly && (
+                          <span className="block text-sm text-muted-foreground">
+                            {monthly.tickets_per_day == null
+                              ? 'Tickets illimités'
+                              : `${new Intl.NumberFormat('fr-FR').format(monthly.tickets_per_day)} tickets par jour`}
+                          </span>
+                        )}
                         {sub?.plan === p.id && <span className="mt-1 block text-xs text-primary">Votre offre actuelle</span>}
                       </button>
                     )

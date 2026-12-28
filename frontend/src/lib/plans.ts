@@ -14,7 +14,7 @@ export interface Plan {
   price_from?: boolean
   description: string
   popular: boolean
-  limits: { agents: number | null; services: number | null }
+  limits: { agents: number | null; services: number | null; tickets_per_day?: number | null }
   features: string[]
 }
 
