@@ -209,7 +209,7 @@ const SmartQueueBanner = ({ data, colors }: { data: SmartQueueData; colors: Them
         </View>
         <View style={{ flex: 1 }}>
           <Text style={styles.bannerTitleWarning}>Zone critique — file saturée</Text>
-          <Text style={styles.bannerSubWarning}>Les nouveaux tickets sont automatiquement reportés</Text>
+          <Text style={styles.bannerSubWarning}>Plus de nouveaux tickets aujourd'hui</Text>
         </View>
       </View>
     );
@@ -1160,7 +1160,7 @@ export default function AgentQueue() {
                 <Ionicons name="ticket-outline" size={48} color={colors.textSecondary} />
                 <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>File vide</Text>
                 <Text style={[styles.emptySub, { color: colors.textSecondary }]}>
-                  {smartQueue?.critical_zone ? "Zone critique — les nouveaux tickets sont reportés" : "Aucun ticket en attente"}
+                  {smartQueue?.critical_zone ? "Zone critique — plus de nouveaux tickets aujourd'hui" : "Aucun ticket en attente"}
                 </Text>
               </View>
             )}
