@@ -45,6 +45,17 @@ $sweep('queue:close-day', 'everyMinute');
 // Notification des annonces programmées, dès que leur heure de début est passée
 $sweep('announcements:send-due', 'everyMinute');
 
+// Échéances des abonnements : rappels J-7 et J-1, puis « Paiement en retard ».
+// Toutes les heures en journée (heure du Bénin) plutôt qu'une fois : si l'instance
+// gratuite dormait à l'heure prévue, le passage suivant rattrape. Chaque e-mail ne
+// part qu'une fois par période.
+Schedule::call(fn () => Artisan::call('subscriptions:check'))
+    ->name('subscriptions:check')
+    ->hourly()
+    ->between('8:00', '20:00')
+    ->withoutOverlapping(10)
+    ->onOneServer();
+
 // Signaux de vie pour le diagnostic de production (super admin → Paramètres)
 Schedule::call(fn () => \Illuminate\Support\Facades\Cache::forever('heartbeat:scheduler', now()->toIso8601String()))
     ->everyMinute()

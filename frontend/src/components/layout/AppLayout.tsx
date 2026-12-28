@@ -8,6 +8,7 @@ import { useState, useEffect } from 'react'
 import { Toaster } from 'sonner'
 import Sidebar from './Sidebar'
 import Header from './Header'
+import SubscriptionBanner from './SubscriptionBanner'
 
 export default function AppLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -110,6 +111,7 @@ export default function AppLayout() {
         <main className="flex-1 overflow-y-auto focus:outline-none pt-16">
           <div className="py-6 px-4 sm:px-6 lg:px-8">
             <div className="w-full mx-auto">
+              <SubscriptionBanner />
               <Outlet />
             </div>
           </div>
