@@ -2,8 +2,10 @@
 
 namespace App\Services;
 
+use App\Models\Service;
 use App\Models\Subscription;
 use App\Models\User;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Offres (config/plans.php) et souscriptions des établissements.
@@ -46,6 +48,66 @@ class SubscriptionService
         }
 
         return $price;
+    }
+
+    /**
+     * Limite de l'offre de l'établissement pour « agents » ou « services ».
+     * null : illimité, ou établissement sans abonnement (créé par le super admin).
+     */
+    public static function limitFor(?int $establishmentId, string $resource): ?int
+    {
+        if (!$establishmentId) {
+            return null;
+        }
+        $sub = Subscription::query()->where('establishment_id', $establishmentId)->first();
+        $limit = $sub ? (self::plan($sub->plan)['limits'][$resource] ?? null) : null;
+
+        return $limit === null ? null : (int) $limit;
+    }
+
+    /** Agents qui occupent une place : un agent désactivé libère la sienne. */
+    public static function countAgents(int $establishmentId): int
+    {
+        return User::query()
+            ->where('role', 'agent')
+            ->where('establishment_id', $establishmentId)
+            ->where(fn ($q) => $q->whereNull('status')->orWhere('status', '!=', 'inactive'))
+            ->count();
+    }
+
+    public static function countServices(int $establishmentId): int
+    {
+        return Service::query()->where('establishment_id', $establishmentId)->count();
+    }
+
+    /**
+     * Refuse (422) l'ajout d'un agent ou d'un service au-delà de l'offre. Rien n'est
+     * jamais retiré : un établissement déjà au-delà garde ce qu'il a. Le super
+     * admin n'est pas limité.
+     */
+    public static function assertCanAdd(?User $actor, ?int $establishmentId, string $resource): void
+    {
+        if (!$establishmentId || $actor?->role === 'super_admin') {
+            return;
+        }
+        $limit = self::limitFor($establishmentId, $resource);
+        if ($limit === null) {
+            return;
+        }
+        $current = $resource === 'agents' ? self::countAgents($establishmentId) : self::countServices($establishmentId);
+        if ($current < $limit) {
+            return;
+        }
+
+        $sub = Subscription::query()->where('establishment_id', $establishmentId)->first();
+        $planName = self::plan($sub?->plan)['name'] ?? '';
+        $message = $resource === 'agents'
+            ? "Limite de votre offre {$planName} atteinte : {$limit} agents actifs au maximum. "
+                .'Passez à l\'offre supérieure (Paramètres, rubrique Abonnement) ou désactivez un agent.'
+            : "Limite de votre offre {$planName} atteinte : {$limit} services au maximum. "
+                .'Passez à l\'offre supérieure (Paramètres, rubrique Abonnement).';
+
+        throw ValidationException::withMessages([$resource => $message]);
     }
 
     /** Catalogue public des offres. */

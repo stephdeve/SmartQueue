@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User;
 use App\Models\Service;
+use App\Services\SubscriptionService;
 use Illuminate\Support\Str;
 
 class AgentController extends Controller
@@ -66,6 +67,10 @@ class AgentController extends Controller
         ]);
 
         $this->assertServicesInScope($data['service_ids'] ?? [], $scopedId);
+        // Un agent créé désactivé n'occupe pas de place
+        if (($data['status'] ?? 'active') !== 'inactive') {
+            SubscriptionService::assertCanAdd($request->user(), $scopedId ? (int) $scopedId : null, 'agents');
+        }
 
         $temporaryPassword = null;
         if (empty($data['password'])) {
@@ -123,6 +128,10 @@ class AgentController extends Controller
         ]);
         // Contrôle du cloisonnement AVANT toute écriture (sinon mise à jour partielle)
         $this->assertServicesInScope($data['service_ids'] ?? [], $scopedId);
+        // Réactiver un agent désactivé reprend une place de l'offre
+        if ($agent->status === 'inactive' && in_array($data['status'] ?? 'inactive', ['active', 'pending'], true)) {
+            SubscriptionService::assertCanAdd($request->user(), $agent->establishment_id ? (int) $agent->establishment_id : null, 'agents');
+        }
 
         if (isset($data['password'])) {
             $data['password'] = bcrypt($data['password']);

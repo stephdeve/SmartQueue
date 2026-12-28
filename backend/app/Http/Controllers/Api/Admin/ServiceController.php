@@ -8,6 +8,7 @@ use App\Models\Service;
 use App\Events\ServiceConfigUpdated;
 use App\Http\Resources\ServiceResource;
 use App\Services\ServiceAvailabilityService;
+use App\Services\SubscriptionService;
 
 class ServiceController extends Controller
 {
@@ -44,6 +45,7 @@ class ServiceController extends Controller
         if ($scopedId && (int) $data['establishment_id'] !== (int) $scopedId) {
             abort(403, 'Forbidden establishment scope');
         }
+        SubscriptionService::assertCanAdd($request->user(), (int) $data['establishment_id'], 'services');
         // Les colonnes NOT NULL ont une valeur par défaut en base : un null explicite
         // envoyé par le formulaire provoquerait une violation de contrainte.
         $nullableColumns = ['call_timeout_minutes', 'capacity'];
