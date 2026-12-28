@@ -56,6 +56,10 @@ Schedule::call(fn () => Artisan::call('subscriptions:check'))
     ->withoutOverlapping(10)
     ->onOneServer();
 
+// Règlements FedaPay restés en attente (retour ou webhook manqué) : relus auprès
+// de FedaPay. Aucun appel quand il n'y en a pas, ni sans clé FedaPay.
+$sweep('payments:sync', 'everyTenMinutes');
+
 // Signaux de vie pour le diagnostic de production (super admin → Paramètres)
 Schedule::call(fn () => \Illuminate\Support\Facades\Cache::forever('heartbeat:scheduler', now()->toIso8601String()))
     ->everyMinute()

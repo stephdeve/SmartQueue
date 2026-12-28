@@ -77,4 +77,17 @@ return [
         'client_ids' => env('GOOGLE_CLIENT_IDS', ''),
     ],
 
+    // FedaPay (paiement des abonnements : Mobile Money, carte). La clé secrète reste
+    // ici, côté serveur : le site ne reçoit que l'adresse de la page de paiement.
+    // environment : sandbox (clés sk_sandbox_…) ou live (clés sk_live_…).
+    // webhook_secret : clé du webhook (Workbench → Webhooks), propre à chaque
+    // environnement ; le statut d'un paiement est de toute façon relu auprès de
+    // l'API FedaPay avant d'activer quoi que ce soit.
+    'fedapay' => [
+        'secret_key' => env('FEDAPAY_SECRET_KEY'),
+        'environment' => env('FEDAPAY_ENVIRONMENT', 'sandbox'),
+        'webhook_secret' => env('FEDAPAY_WEBHOOK_SECRET'),
+        'timeout' => (int) env('FEDAPAY_TIMEOUT', 20),
+    ],
+
 ];

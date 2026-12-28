@@ -42,6 +42,8 @@ use App\Http\Controllers\Api\ForgotPasswordController;
 use App\Http\Controllers\Api\FavoriteController;
 use App\Http\Controllers\Api\PlanController;
 use App\Http\Controllers\Api\Admin\SubscriptionController as AdminSubscriptionController;
+use App\Http\Controllers\Api\Admin\BillingController as AdminBillingController;
+use App\Http\Controllers\Api\FedaPayWebhookController;
 
 /*
 |--------------------------------------------------------------------------
@@ -56,6 +58,9 @@ use App\Http\Controllers\Api\Admin\SubscriptionController as AdminSubscriptionCo
 foreach (['service', 'agent', 'counter', 'establishment', 'ticket', 'exception'] as $param) {
     Route::pattern($param, '[0-9]+');
 }
+
+// Webhook FedaPay (public : le statut est relu auprès de l'API FedaPay)
+Route::post('webhooks/fedapay', FedaPayWebhookController::class)->middleware('throttle:webhooks');
 
 // QR Code scan (public endpoint, auth required for ticket creation)
 Route::middleware(['auth:sanctum', 'throttle:tickets'])->post('qr-scan', [ServiceQrCodeController::class, 'scan']);
@@ -250,6 +255,11 @@ Route::middleware('auth:sanctum')->group(function () {
 
         // Abonnement de l'établissement
         Route::get('subscription', [AdminSubscriptionController::class, 'show']);
+
+        // Facturation : règlement en ligne par FedaPay
+        Route::get('billing', [AdminBillingController::class, 'show']);
+        Route::post('billing/checkout', [AdminBillingController::class, 'checkout'])->middleware('throttle:payments');
+        Route::post('billing/verify', [AdminBillingController::class, 'verify'])->middleware('throttle:payments');
 
         // Évaluations des services
         Route::get('reviews/stats', [AdminReviewController::class, 'stats']);

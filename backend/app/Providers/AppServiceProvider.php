@@ -64,6 +64,16 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(10)->by('uploads:'.($request->user()?->id ?: $request->ip()));
         });
 
+        // Paiement d'abonnement : chaque lancement crée une transaction FedaPay
+        RateLimiter::for('payments', function (Request $request) {
+            return Limit::perMinute(10)->by('payments:'.($request->user()?->id ?: $request->ip()));
+        });
+
+        // Webhooks des prestataires (FedaPay) : appels de leurs serveurs, réessais compris
+        RateLimiter::for('webhooks', function (Request $request) {
+            return Limit::perMinute(120)->by('webhooks:'.$request->ip());
+        });
+
         // Endpoints d'authentification publics : limite par e-mail + IP (anti force brute /
         // spam d'e-mails de réinitialisation), sans bloquer plusieurs agents derrière la même IP.
         RateLimiter::for('auth', function (Request $request) {

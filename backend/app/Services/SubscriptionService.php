@@ -10,9 +10,9 @@ use Illuminate\Validation\ValidationException;
 /**
  * Offres (config/plans.php) et souscriptions des établissements.
  *
- * Aucun prestataire de paiement n'est branché : une souscription en ligne ouvre
- * une période d'essai et l'équipe SmartQueue passe l'abonnement en « actif »
- * depuis le back-office SaaS une fois le règlement reçu.
+ * Une souscription en ligne ouvre une période d'essai. L'abonnement passe en
+ * « actif » quand l'admin le règle par FedaPay (App\Services\BillingService) ou
+ * quand l'équipe SmartQ l'active depuis le back-office SaaS (règlement hors ligne).
  */
 class SubscriptionService
 {

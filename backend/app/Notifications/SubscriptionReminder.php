@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\Subscription;
+use App\Services\FedaPayClient;
 use App\Services\SubscriptionService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -64,14 +65,18 @@ class SubscriptionReminder extends Notification implements ShouldQueue
 
         $amount = $this->amountLine($sub, $plan);
         $billing = "{$frontend}/dashboard/billing";
+        // Paiement en ligne ouvert (clé FedaPay configurée) : Mobile Money ou carte
+        $online = FedaPayClient::isConfigured() && empty($plan['price_from']);
+        $action = $online ? 'Régler en ligne' : 'Voir comment régler';
+        $how = $online ? ' Le règlement se fait en ligne, par Mobile Money ou carte bancaire.' : '';
 
         if ($this->kind === 'expired') {
             return (new MailMessage())
                 ->subject('Votre abonnement SmartQ est en attente de paiement')
                 ->greeting('Bonjour,')
                 ->line(($wasTrial ? "L'essai gratuit" : 'La période payée')." de {$establishment} (offre {$planName}) s'est terminé le {$end}.")
-                ->line("Pour continuer à utiliser SmartQ, réglez votre abonnement. {$amount}")
-                ->action('Voir comment régler', $billing)
+                ->line("Pour continuer à utiliser SmartQ, réglez votre abonnement. {$amount}{$how}")
+                ->action($action, $billing)
                 ->line('Si vous avez déjà réglé, ignorez ce message : votre abonnement sera activé dès réception.')
                 ->salutation("L'équipe SmartQ");
         }
@@ -85,8 +90,8 @@ class SubscriptionReminder extends Notification implements ShouldQueue
             ->subject($subject)
             ->greeting('Bonjour,')
             ->line(($wasTrial ? "L'essai gratuit" : "L'abonnement")." de {$establishment} (offre {$planName}) se termine le {$end}.")
-            ->line("Pour continuer à utiliser SmartQ sans interruption, réglez votre abonnement avant cette date. {$amount}")
-            ->action('Voir comment régler', $billing)
+            ->line("Pour continuer à utiliser SmartQ sans interruption, réglez votre abonnement avant cette date. {$amount}{$how}")
+            ->action($action, $billing)
             ->salutation("L'équipe SmartQ");
     }
 
