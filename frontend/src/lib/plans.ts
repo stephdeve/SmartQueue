@@ -10,9 +10,11 @@ export interface Plan {
   id: string
   name: string
   monthly_price: number
+  /** Prix affiché « à partir de » (tarif sur devis au-delà). */
+  price_from?: boolean
   description: string
   popular: boolean
-  limits: { agents: number | null; services: number | null; tickets_per_day: number | null }
+  limits: { agents: number | null; services: number | null }
   features: string[]
 }
 

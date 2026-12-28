@@ -158,7 +158,7 @@ const Features = ({ t }: { t: any }) => {
     { 
       icon: Icons.Bell, 
       title: "Notifications Temps Réel", 
-      desc: "Alertes intelligentes via SMS ou Push pour prévenir l'usager quand son tour approche, lui permettant de vaquer à ses occupations.",
+      desc: "Alertes intelligentes par notification push pour prévenir l'usager quand son tour approche, lui permettant de vaquer à ses occupations.",
       accent: t.purple 
     },
     { 
@@ -248,7 +248,7 @@ const Hero = ({ t }: { t: any }) => (
           <a href="#ecosystem" className="px-6 py-3.5 border border-border rounded-xl font-bold text-sm hover:bg-surface transition-all" style={{ color: t.text}}>Découvrir l'écosystème</a>
         </motion.div>
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} className="flex flex-wrap gap-x-8 gap-y-3 pt-8 border-t border-border" style={{ borderColor: t.border }}>
-          {["Ticket par QR code", "Alertes push et SMS", "Position en temps réel"].map((label) => (
+          {["Ticket par QR code", "Alertes push", "Position en temps réel"].map((label) => (
             <div key={label} className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest" style={{ color: t.textMid }}>
               <span className="w-4 h-4 rounded-full flex items-center justify-center bg-blue-500/10 text-blue-500"><Icons.Check /></span>
               {label}
@@ -425,7 +425,7 @@ const FAQ = ({ t }: { t: any }) => {
     },
     {
       q: "Comment les usagers sont-ils notifiés ?",
-      a: "Par notification push dans l'application mobile, et par SMS lorsque l'envoi de SMS est activé pour la plateforme. L'usager confirme qu'il est en route ou déjà sur place depuis l'application."
+      a: "Par notification push dans l'application mobile. L'usager confirme qu'il est en route ou déjà sur place depuis l'application."
     },
     {
       q: "Que se passe-t-il si un usager ne se présente pas ?",
@@ -483,7 +483,7 @@ const Pricing = ({ t }: { t: any }) => {
           <h2 className="text-[clamp(24px,4vw,42px)] font-black tracking-tight" style={{ color: t.text }}>Simple. Sans surprise.</h2>
           {catalog && (
             <p className="text-sm" style={{ color: t.textMid }}>
-              {catalog.trial_days} jours d'essai · {catalog.annual_discount_percent > 0 ? `-${catalog.annual_discount_percent}% en paiement annuel` : 'Facturation mensuelle'}
+              Prix par établissement · {catalog.trial_days} jours d'essai · {catalog.annual_discount_percent > 0 ? `-${catalog.annual_discount_percent}% en paiement annuel` : 'Facturation mensuelle'}
             </p>
           )}
         </div>
@@ -506,6 +506,9 @@ const Pricing = ({ t }: { t: any }) => {
                 <p className={`text-[10px] font-black uppercase tracking-widest mb-1 ${p.popular ? 'text-white/60' : 'text-blue-500'}`}>{p.name}</p>
                 <p className={`text-xs mb-3 ${p.popular ? 'text-white/70' : ''}`} style={{ color: p.popular ? undefined : t.textMid }}>{p.description}</p>
                 <div className="flex items-baseline flex-wrap gap-1 mb-1">
+                  {p.price_from && (
+                    <span className={`text-xs ${p.popular ? 'text-white/60' : 'text-gray-500'}`}>À partir de</span>
+                  )}
                   <span className="text-3xl font-black" style={{ color: p.popular ? '#fff' : t.text }}>{new Intl.NumberFormat('fr-FR').format(p.monthly_price)}</span>
                   <span className={`text-xs ${p.popular ? 'text-white/60' : 'text-gray-500'}`}>{catalog.currency} / mois</span>
                 </div>

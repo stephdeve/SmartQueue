@@ -61,7 +61,9 @@ class ProductionReadinessTest extends TestCase
             ->assertOk()
             ->assertJsonPath('currency', 'FCFA')
             ->assertJsonPath('plans.0.id', 'starter')
-            ->assertJsonPath('plans.0.monthly_price', 10000);
+            ->assertJsonPath('plans.0.monthly_price', 40000)
+            ->assertJsonPath('plans.0.limits.agents', 3)
+            ->assertJsonPath('plans.2.price_from', true);
     }
 
     public function test_subscription_request_opens_a_trial_and_cannot_self_declare_payment(): void
@@ -104,7 +106,7 @@ class ProductionReadinessTest extends TestCase
         $this->putJson("/api/saas/establishments/{$this->establishment->id}/subscription", ['plan' => 'professional', 'status' => 'active'])
             ->assertOk()
             ->assertJsonPath('status', 'active')
-            ->assertJsonPath('monthly_amount', 30000);
+            ->assertJsonPath('monthly_amount', 60000);
         $this->assertTrue(Subscription::query()->firstOrFail()->current_period_end->equalTo(now()->addMonth()));
 
         Sanctum::actingAs($admin);
@@ -220,7 +222,7 @@ class ProductionReadinessTest extends TestCase
             ->assertOk()
             ->assertJsonPath('tickets.total', 1)
             ->assertJsonPath('tickets.waiting', 1)
-            ->assertJsonPath('mrr_estimate', 30000)
+            ->assertJsonPath('mrr_estimate', 60000)
             ->assertJsonPath('subscriptions_by_plan.professional', 1)
             ->assertJsonCount(7, 'timeline');
 

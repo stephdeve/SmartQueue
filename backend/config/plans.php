@@ -6,9 +6,13 @@
 |--------------------------------------------------------------------------
 | Source unique des offres affichées par le web (page d'accueil, abonnement,
 | paramètres) et utilisées par le back-office SaaS (revenu mensuel estimé).
-| Les prix sont mensuels, en FCFA. Une limite à null signifie « illimité ».
+| Les prix sont mensuels, en FCFA, par établissement (une agence = un
+| établissement). Une limite à null signifie « illimité ».
 |
-| Les limites sont affichées aux clients mais ne sont pas bloquantes côté API.
+| Toutes les offres ont les mêmes fonctions : elles se distinguent par le
+| nombre d'agents et de services, et par l'accompagnement. Les limites sont
+| appliquées à la création d'un agent ou d'un service, jamais aux tickets (un
+| plafond refuserait des clients en pleine journée).
 */
 
 return [
@@ -18,55 +22,57 @@ return [
     'annual_discount_percent' => 20,
 
     // Durée de la période d'essai ouverte à la souscription en ligne : l'abonnement
-    // passe en « actif » quand l'équipe SmartQueue valide le règlement.
+    // passe en « actif » quand l'équipe SmartQ valide le règlement.
     'trial_days' => (int) env('SUBSCRIPTION_TRIAL_DAYS', 30),
 
     'plans' => [
         'starter' => [
             'name' => 'Starter',
-            'monthly_price' => 10000,
-            'description' => 'Parfait pour les petites structures',
+            'monthly_price' => 40000,
+            'price_from' => false,
+            'description' => 'Pour une agence avec quelques guichets',
             'popular' => false,
-            'limits' => ['agents' => 2, 'services' => 3, 'tickets_per_day' => 50],
+            'limits' => ['agents' => 3, 'services' => 5],
             'features' => [
-                "Jusqu'à 50 tickets par jour",
-                '2 agents',
-                '3 services',
-                'Notifications push',
-                'Statistiques de base',
+                "Jusqu'à 3 agents",
+                "Jusqu'à 5 services",
+                'File d\'attente virtuelle et ticket par QR code',
+                'Notifications push et annonces aux clients',
+                'Statistiques et export CSV',
                 'Support e-mail 5j/7',
             ],
         ],
         'professional' => [
             'name' => 'Professional',
-            'monthly_price' => 30000,
-            'description' => 'Idéal pour les structures en croissance',
+            'monthly_price' => 60000,
+            'price_from' => false,
+            'description' => 'Pour une agence très fréquentée',
             'popular' => true,
-            'limits' => ['agents' => 5, 'services' => null, 'tickets_per_day' => 200],
+            'limits' => ['agents' => 10, 'services' => null],
             'features' => [
-                "Jusqu'à 200 tickets par jour",
-                '5 agents',
+                "Jusqu'à 10 agents",
                 'Services illimités',
-                'Notifications push et SMS',
-                'Statistiques avancées',
-                'Export des données (CSV)',
+                'File d\'attente virtuelle et ticket par QR code',
+                'Notifications push et annonces aux clients',
+                'Statistiques et export CSV',
                 'Support prioritaire 7j/7',
             ],
         ],
         'enterprise' => [
             'name' => 'Enterprise',
-            'monthly_price' => 80000,
-            'description' => 'Pour les grandes organisations',
+            'monthly_price' => 90000,
+            // Affiché « à partir de » : tarif sur devis pour plusieurs agences
+            'price_from' => true,
+            'description' => 'Pour les réseaux de plusieurs agences, sur devis',
             'popular' => false,
-            'limits' => ['agents' => null, 'services' => null, 'tickets_per_day' => null],
+            'limits' => ['agents' => null, 'services' => null],
             'features' => [
-                'Tickets illimités',
                 'Agents illimités',
                 'Services illimités',
-                'Notifications push et SMS',
-                'Statistiques avancées et export',
-                'Formation incluse',
+                'Toutes les fonctions de Professional',
+                'Formation de vos équipes incluse',
                 'Interlocuteur dédié',
+                'Tarif sur devis pour plusieurs agences',
             ],
         ],
     ],

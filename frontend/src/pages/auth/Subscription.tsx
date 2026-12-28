@@ -218,6 +218,9 @@ export default function SubscriptionPlan() {
                       <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">{plan.name}</h3>
                       <p className="text-gray-600 dark:text-gray-300 text-sm mb-4">{plan.description}</p>
                       <div className="flex items-baseline justify-center">
+                        {plan.price_from && (
+                          <span className="text-gray-600 dark:text-gray-300 text-sm mr-2">À partir de</span>
+                        )}
                         <span className="text-4xl font-bold text-gray-900 dark:text-white">
                           {new Intl.NumberFormat('fr-FR').format(priceFor(plan))}
                         </span>

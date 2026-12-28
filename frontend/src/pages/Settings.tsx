@@ -287,8 +287,9 @@ export default function Settings() {
                           </span>
                         )}
                         <h4 className="font-medium mb-1">{plan.name}</h4>
+                        {plan.price_from && <p className="text-xs text-muted-foreground">À partir de</p>}
                         <p className="text-xl font-bold">{formatFcfa(plan.monthly_price)}</p>
-                        <p className="text-xs text-muted-foreground">/mois</p>
+                        <p className="text-xs text-muted-foreground">/mois par établissement</p>
                         <ul className="text-xs text-muted-foreground mt-2 space-y-1 text-left">
                           {plan.features.slice(0, 4).map((f) => (
                             <li key={f}>• {f}</li>
