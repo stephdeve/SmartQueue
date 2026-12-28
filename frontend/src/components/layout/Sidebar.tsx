@@ -27,7 +27,8 @@ import {
   ArrowBigRight,
   ArrowLeft,
   ArrowRight,
-  Layers
+  Layers,
+  Megaphone
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -244,6 +245,7 @@ export default function Sidebar() {
       ],
     },
     { to: "/dashboard/tickets", icon: Ticket, label: "Tickets", roles: ["agent", "admin"] },
+    { to: "/dashboard/announcements", icon: Megaphone, label: "Annonces", roles: ["agent", "admin"] },
     { to: "/dashboard/agents", icon: Users, label: "Agents", roles: ["admin"] },
     { to: "/dashboard/services", icon: Layers, label: "Services", roles: ["admin"] },
     {

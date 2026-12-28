@@ -30,6 +30,7 @@ const TicketsPriority = lazy(() => import("@/pages/queues/TicketsPriority"));
 
 // Pages tickets
 const Tickets = lazy(() => import("@/pages/tickets/Tickets"));
+const Announcements = lazy(() => import("@/pages/announcements/Announcements"));
 
 // Pages admin
 const Agents = lazy(() => import("@/pages/admin/Agents"));
@@ -343,6 +344,14 @@ function AppRoutes() {
                 element: (
                   <Suspense fallback={<PageLoader />}>
                     <Tickets />
+                  </Suspense>
+                ),
+              },
+              {
+                path: "announcements",
+                element: (
+                  <Suspense fallback={<PageLoader />}>
+                    <Announcements />
                   </Suspense>
                 ),
               },
