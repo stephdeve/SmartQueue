@@ -990,7 +990,7 @@ export const ServiceDetailsScreen: React.FC = () => {
                       <View style={styles.affluenceLegend}>
                         <View style={styles.affluenceLegendItem}>
                           <View style={[styles.affluenceLegendDot, { backgroundColor: colors.danger }]} />
-                          <Text style={[styles.affluenceLegendText, { color: colors.textTertiary }]}>Peak</Text>
+                          <Text style={[styles.affluenceLegendText, { color: colors.textTertiary }]}>Pointe</Text>
                         </View>
                         <View style={styles.affluenceLegendItem}>
                           <View style={[styles.affluenceLegendDot, { backgroundColor: colors.warning }]} />

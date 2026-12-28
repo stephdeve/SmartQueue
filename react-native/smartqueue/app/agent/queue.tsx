@@ -122,6 +122,12 @@ function timeAgo(dateStr: string): string {
   }
 }
 
+/** Heure d'un horaire de service (« 23:59:00 » → « 23:59 »), sans passer par une date. */
+function fmtClock(time?: string | null): string | null {
+  const m = time?.match(/^(\d{1,2}):(\d{2})/);
+  return m ? `${m[1].padStart(2, "0")}:${m[2]}` : null;
+}
+
 function fmtTime(dateStr?: string | null): string {
   if (!dateStr) return "--";
   try {
@@ -636,6 +642,7 @@ export default function AgentQueue() {
   const [isActing, setIsActing] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [serviceStatus, setServiceStatus] = useState<string>("open");
+  const [serviceName, setServiceName] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string[]>([]);
   const [priorityFilter, setPriorityFilter] = useState<string[]>([]);
@@ -692,6 +699,7 @@ export default function AgentQueue() {
       // GET /services/{id} renvoie une ressource enveloppée : { data: { ... } }
       const service = serviceRes.data?.data ?? serviceRes.data;
       setServiceStatus(service?.status || "open");
+      setServiceName(service?.name ?? null);
       setCallTimeoutMinutes(service?.call_timeout_minutes ?? null);
       setMaxCallAttempts(service?.max_call_attempts ?? 2);
 
@@ -952,8 +960,8 @@ export default function AgentQueue() {
         <View style={{ flex: 1 }}>
           <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>File d’attente</Text>
           <Text style={[styles.headerSub, { color: colors.textSecondary }]}>
-            Service #{serviceId}{counterId ? ` · Guichet ${counterId}` : ""}
-            {smartQueue?.closing_time ? ` · Ferme à ${fmtTime(smartQueue.closing_time)}` : ""}
+            {serviceName || `Service #${serviceId}`}{counterId ? ` · Guichet ${counterId}` : ""}
+            {fmtClock(smartQueue?.closing_time) ? ` · Ferme à ${fmtClock(smartQueue?.closing_time)}` : ""}
           </Text>
         </View>
         <TouchableOpacity
@@ -1450,7 +1458,7 @@ export default function AgentQueue() {
                       <View style={styles.affluenceLegend}>
                         <View style={styles.affluenceLegendItem}>
                           <View style={[styles.affluenceLegendDot, { backgroundColor: '#FF3B30' }]} />
-                          <Text style={[styles.affluenceLegendText, { color: colors.textTertiary }]}>Peak</Text>
+                          <Text style={[styles.affluenceLegendText, { color: colors.textTertiary }]}>Pointe</Text>
                         </View>
                         <View style={styles.affluenceLegendItem}>
                           <View style={[styles.affluenceLegendDot, { backgroundColor: '#FF9500' }]} />
