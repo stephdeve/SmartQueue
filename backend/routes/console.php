@@ -34,9 +34,12 @@ $sweep('tickets:expire-called', 'everyMinute');
 $sweep('tickets:expire-stale', 'everyFiveMinutes');
 
 // Cycle de vie de la file intelligente : chaque commande parcourt les services et
-// distribue des jobs en file.
+// distribue des jobs en file. Un ticket ne vaut que le jour où il est pris : aucun
+// passage ne le reporte à un autre jour (l'ancien queue:check-overload, qui
+// déplaçait les tickets en surnombre au lendemain, a été retiré). Les tickets non
+// servis expirent à la fermeture (close-day), et ceux d'un jour passé, à minuit
+// ou au premier passage suivant (tickets:expire-stale).
 $sweep('queue:activate-deferred', 'everyMinute');
-$sweep('queue:check-overload', 'everyMinute');
 $sweep('queue:close-day', 'everyMinute');
 
 // Signaux de vie pour le diagnostic de production (super admin → Paramètres)

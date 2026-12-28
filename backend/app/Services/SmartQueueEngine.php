@@ -9,23 +9,29 @@ use Illuminate\Support\Carbon;
 /**
  * Smart queue engine.
  *
- * Decides whether an incoming ticket goes into today's ACTIVE queue or is
- * automatically routed to a DEFERRED queue (next valid open day). The decision
- * is computed entirely server-side.
+ * Decides whether an incoming ticket goes into today's ACTIVE queue, waits in
+ * today's DEFERRED queue (mid-day pause), or is refused. The decision is
+ * computed entirely server-side.
+ *
+ * Règle métier : un ticket ne vaut que le jour où il est pris (heure du Bénin)
+ * et expire au plus tard à minuit. Il n'est jamais reporté à un autre jour :
+ * quand le service ne peut plus le servir aujourd'hui, la prise est refusée
+ * avec un message qui donne la prochaine ouverture.
  *
  * Core comparison:
  *      time_remaining_before_close  vs  waiting_count * avg_service_time
  *
  * When `time_remaining < load`, the engine enters the critical zone and
- * deferes all new tickets to the next opening.
+ * refuses new tickets for the rest of the day.
  *
  * Decision rules:
  *  - Service::status === 'closed' (manual)              → reject (admin override)
- *  - Day off / holiday / full-day exception             → defer to next open day
- *  - Currently past today's closing time                → defer to next open day
- *  - Inside today's mid-day partial-closure window      → defer to next open day
+ *  - Day off / holiday / full-day exception             → reject
+ *  - Currently past today's closing time                → reject
+ *  - Inside today's mid-day partial-closure window      → deferred until it reopens
+ *                                                         today, else reject
  *  - Now < intelligent_cutoff (capacity still fits)     → active today
- *  - Now >= intelligent_cutoff (critical zone)          → defer to next open day
+ *  - Now >= intelligent_cutoff (critical zone)          → reject
  *
  * Where:
  *      intelligent_cutoff = today_close - (today_waiting_count * avg_service_time)
@@ -167,8 +173,11 @@ class SmartQueueEngine
             default                   => $when->copy()->addDay()->startOfDay(),
         };
         $next = $this->availability->nextOpeningFrom($service, $from);
-        if (!$next) {
-            abort(422, "Aucune prochaine ouverture n'est prévue pour ce service.");
+
+        // Un ticket ne vaut que pour aujourd'hui : seule une pause dans la journée
+        // (réouverture le jour même) le garde, en attente de la réouverture.
+        if (!$next || !$next->isSameDay($when)) {
+            abort(422, $this->refusalMessage($reason, $when, $next));
         }
         return [
             'mode' => 'deferred',
@@ -176,6 +185,33 @@ class SmartQueueEngine
             'reason' => $reason,
             'cutoff_at' => null,
         ];
+    }
+
+    /**
+     * Message montré à l'usager quand sa prise de ticket est refusée.
+     */
+    private function refusalMessage(string $reason, Carbon $when, ?Carbon $next): string
+    {
+        $why = match ($reason) {
+            'holiday'                 => "Ce service est fermé aujourd'hui (jour férié).",
+            'exceptional_closure'     => "Ce service est exceptionnellement fermé aujourd'hui.",
+            'day_off'                 => "Ce service n'ouvre pas aujourd'hui.",
+            'critical_zone'           => "La file de ce service est complète pour aujourd'hui : "
+                                       . "les personnes déjà en attente occupent tout le temps restant avant la fermeture.",
+            'temporarily_unavailable' => "Ce service est indisponible pour le reste de la journée.",
+            default                   => "Ce service est fermé pour aujourd'hui.",
+        };
+
+        $message = $why . " Un ticket n'est valable que le jour où il est pris.";
+
+        if ($next) {
+            $day = $next->isSameDay($when->copy()->addDay())
+                ? 'demain'
+                : $next->copy()->locale('fr')->isoFormat('dddd D MMMM');
+            $message .= " Prochaine ouverture : {$day} à {$next->format('H:i')}.";
+        }
+
+        return $message;
     }
 
     /**

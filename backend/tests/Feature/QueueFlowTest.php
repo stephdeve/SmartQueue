@@ -185,19 +185,68 @@ class QueueFlowTest extends TestCase
         $this->assertSame(20, (int) $second->fresh()->eta_minutes);
     }
 
-    public function test_deferred_tickets_are_listed_as_active(): void
+    // Un ticket ne vaut que le jour où il est pris : après la fermeture, il n'est
+    // plus reporté au lendemain, la prise est refusée.
+    public function test_ticket_after_closing_is_refused_with_next_opening(): void
     {
-        $user = $this->user();
-        Carbon::setTestNow(Carbon::parse('2026-10-20 19:00:00')); // après la fermeture
+        Carbon::setTestNow(Carbon::parse('2026-10-20 19:00:00')); // mardi, après 18 h
+        Sanctum::actingAs($this->user());
 
-        $ticket = $this->waitingTicket($user, $this->service);
-        $this->assertTrue((bool) $ticket->auto_deferred);
+        $this->postJson('/api/tickets', ['service_id' => $this->service->id])
+            ->assertStatus(422)
+            ->assertJsonPath(
+                'error.message',
+                "Ce service est fermé pour aujourd'hui. Un ticket n'est valable que le jour où il est pris. "
+                . 'Prochaine ouverture : demain à 08:00.'
+            );
 
-        Sanctum::actingAs($user);
-        $this->getJson('/api/tickets/active')
-            ->assertOk()
-            ->assertJsonPath('data.0.id', $ticket->id)
-            ->assertJsonPath('data.0.auto_deferred', true);
+        $this->assertSame(0, Ticket::count());
+    }
+
+    public function test_ticket_on_friday_evening_names_monday_as_next_opening(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-10-23 19:00:00')); // vendredi soir, fermé le week-end
+        Sanctum::actingAs($this->user());
+
+        $this->postJson('/api/tickets', ['service_id' => $this->service->id])
+            ->assertStatus(422)
+            ->assertJsonPath(
+                'error.message',
+                "Ce service est fermé pour aujourd'hui. Un ticket n'est valable que le jour où il est pris. "
+                . 'Prochaine ouverture : lundi 26 octobre à 08:00.'
+            );
+    }
+
+    public function test_ticket_is_refused_when_queue_cannot_be_served_before_closing(): void
+    {
+        // Deux usagers en attente × 5 min : la file finit à 18 h si on ne prend plus
+        // personne après 17 h 50.
+        $this->waitingTicket($this->user(), $this->service);
+        $this->waitingTicket($this->user(), $this->service);
+
+        Carbon::setTestNow(Carbon::parse('2026-10-20 17:55:00'));
+        Sanctum::actingAs($this->user());
+
+        $response = $this->postJson('/api/tickets', ['service_id' => $this->service->id])
+            ->assertStatus(422);
+        $this->assertStringStartsWith(
+            "La file de ce service est complète pour aujourd'hui",
+            $response->json('error.message'),
+        );
+        $this->assertSame(2, Ticket::count());
+        $this->assertSame(0, Ticket::where('auto_deferred', true)->count());
+    }
+
+    public function test_ticket_taken_late_in_the_day_expires_at_midnight(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-10-20 17:30:00'));
+        $ticket = $this->waitingTicket($this->user(), $this->service);
+        $this->assertSame('2026-10-20', $ticket->valid_date->toDateString());
+
+        Carbon::setTestNow(Carbon::parse('2026-10-21 00:01:00'));
+        $this->artisan('tickets:expire-stale')->assertSuccessful();
+
+        $this->assertSame('expired', $ticket->fresh()->status);
     }
 
     public function test_presence_channel_is_authorized_for_service_staff_only(): void
