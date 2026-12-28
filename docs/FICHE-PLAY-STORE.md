@@ -31,6 +31,10 @@ SUIVRE LA FILE EN TEMPS RÉEL
 • Arrivé au guichet avant d'être appelé ? Indiquez « Je suis déjà là ».
 • Vous avez manqué votre appel ? Demandez une seconde chance.
 
+ÊTRE PRÉVENU DES IMPRÉVUS
+• Fermeture exceptionnelle, panne, pièce à apporter : l'établissement publie une annonce, visible sur sa fiche et sur votre ticket, et vous recevez une notification.
+• Si la prise de ticket est suspendue, votre ticket déjà pris reste valable.
+
 TROUVER LE BON ÉTABLISSEMENT ET LE BON MOMENT
 • La carte affiche les établissements proches de vous.
 • L'affluence du service indique les heures les plus chargées, d'après les 30 derniers jours.
@@ -38,7 +42,7 @@ TROUVER LE BON ÉTABLISSEMENT ET LE BON MOMENT
 • Retrouvez vos tickets passés dans l'historique.
 
 POUR LES ÉTABLISSEMENTS
-Les agents appellent le ticket suivant depuis l'app, gèrent les absents et les passages prioritaires, et suivent les statistiques de leur service.
+Les agents appellent le ticket suivant depuis l'app, gèrent les absents et les passages prioritaires, publient des annonces pour leurs clients et suivent les statistiques de leur service.
 
 VOTRE COMPTE
 • Inscription par e-mail, ou connexion avec votre compte Google.
@@ -51,7 +55,7 @@ SmartQ est en version bêta : vos retours nous aident à l'améliorer.
 ## Notes de version (500 caractères)
 
 ```
-Première version bêta de SmartQ : ticket par QR code, suivi de la file en temps réel, notifications, carte des établissements, connexion Google, suppression du compte dans l'app.
+Première version de SmartQ : ticket par QR code, suivi de la file en temps réel, notifications, annonces des établissements (fermeture, panne, pièce à apporter), carte des établissements, connexion Google, suppression du compte dans l'app.
 ```
 
 ## Coordonnées et liens
@@ -66,10 +70,10 @@ Première version bêta de SmartQ : ticket par QR code, suivi de la file en temp
 
 ## Éléments graphiques
 
-| Élément | Format exigé |
-|---|---|
-| Icône | 512 × 512 px, PNG 32 bits, 1 Mo au plus |
-| Image de présentation | 1 024 × 500 px, JPEG ou PNG 24 bits (sans transparence) |
+| Élément | Format exigé | Fichier prêt |
+|---|---|---|
+| Icône | 512 × 512 px, PNG 32 bits, 1 Mo au plus | `docs/play-store/icone-512.png` |
+| Image de présentation | 1 024 × 500 px, JPEG ou PNG 24 bits (sans transparence) | `docs/play-store/image-presentation-1024x500.png` |
 | Captures d'écran de téléphone | au moins 2, au plus 8 ; JPEG ou PNG 24 bits ; côté court de 320 px au moins, côté long de 3 840 px au plus, rapport 16:9 ou 9:16 |
 
 Captures conseillées : le ticket en direct, le scan du QR code, la carte des
