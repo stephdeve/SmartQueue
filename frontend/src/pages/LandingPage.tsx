@@ -207,6 +207,7 @@ const Features = ({ t }: { t: any }) => {
                 key={i}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
                 className="p-6 rounded-[24px] border border-border group hover:border-blue-500/30 transition-all"
                 style={{ background: t.surface, borderColor: t.border }}
@@ -535,6 +536,10 @@ const Pricing = ({ t }: { t: any }) => {
 
 // ─── PAGE COMPONENT ─────────────────────────────────────────────────────────
 
+// Contact des établissements intéressés (numéro WhatsApp donné par l'éditeur)
+const WHATSAPP_URL = "https://wa.me/22952525160";
+const WHATSAPP_LABEL = "+229 52 52 51 60";
+
 export default function LandingPage() {
   const { theme } = useTheme();
   const t = T[theme as keyof typeof T] || T.dark;
@@ -576,7 +581,7 @@ export default function LandingPage() {
         <Pricing t={t} />
         <FAQ t={t} />
         <section className="py-32 px-6">
-          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} className="max-w-7xl mx-auto rounded-[48px] p-12 md:p-20 text-center text-white space-y-8 relative overflow-hidden" style={{ background: t.accent }}>
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="max-w-7xl mx-auto rounded-[48px] p-12 md:p-20 text-center text-white space-y-8 relative overflow-hidden" style={{ background: t.accent }}>
             <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-white/10 to-transparent pointer-events-none" />
             <h2 className="text-3xl md:text-5xl font-black tracking-tighter leading-none">Prêt à transformer votre accueil ?</h2>
             <p className="text-sm text-white/80 max-lg mx-auto">Rejoignez les établissements qui modernisent leur expérience usager chaque jour.</p>
@@ -584,13 +589,18 @@ export default function LandingPage() {
               <Link to="/signup" className="px-8 py-4 bg-white text-blue-600 rounded-xl font-black text-sm hover:scale-105 transition-transform">Démarrer maintenant</Link>
               <Link to="/login" className="px-8 py-4 bg-white/10 backdrop-blur-md rounded-xl font-black text-sm hover:bg-white/20 transition-all">J'ai déjà un compte</Link>
             </div>
+            <p className="text-sm text-white/80">
+              Une question ? Écrivez-nous sur WhatsApp :{" "}
+              <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="font-bold text-white underline underline-offset-4">{WHATSAPP_LABEL}</a>
+            </p>
           </motion.div>
         </section>
       </main>
       <footer className="py-16 px-6 border-t border-border" style={{ borderColor: t.border , background:t.surface}}>
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-10 text-[11px] font-bold" style={{ color: t.textMid }}>
           <div className="flex items-center gap-2"><div className="w-5 h-5 rounded-md flex items-center justify-center text-white text-[8px] font-black" style={{ background: t.accent }}>SQ</div><span>© {new Date().getFullYear()} SmartQ</span></div>
-          <div className="flex gap-10">
+          <div className="flex flex-wrap justify-center gap-x-8 gap-y-3">
+            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="hover:text-blue-500">WhatsApp</a>
             <Link to="/login" className="hover:text-blue-500">Connexion</Link><Link to="/signup" className="hover:text-blue-500">Créer un compte</Link><a href="#faq" className="hover:text-blue-500">FAQ</a><Link to="/confidentialite" className="hover:text-blue-500">Confidentialité</Link><Link to="/suppression-compte" className="hover:text-blue-500">Supprimer mon compte</Link>
           </div>
         </div>
