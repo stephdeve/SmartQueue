@@ -42,6 +42,11 @@ interface WorkingDay {
   closing_time?: string | null;
 }
 
+// Contact SmartQ, affiché quand l'établissement n'a pas renseigné le sien
+const DEFAULT_PHONE = "+2290152525160";
+const DEFAULT_PHONE_LABEL = "+229 01 52 52 51 60";
+const DEFAULT_WEBSITE = "https://smartq.cunafrik.com";
+
 interface ServiceData {
   description: ReactNode;
   id: number;
@@ -793,18 +798,21 @@ export const ServiceDetailsScreen: React.FC = () => {
               <InfoRow
                 icon="call-outline"
                 label="Téléphone"
-                value={(establishment as any).phone || "+229 XX XXX XXXX"}
+                value={(establishment as any).phone || DEFAULT_PHONE_LABEL}
                 color={colors.primary}
                 colors={colors}
-                onPress={() => Linking.openURL(`tel:${(establishment as any).phone || ""}`)}
+                onPress={() => Linking.openURL(`tel:${((establishment as any).phone || DEFAULT_PHONE).replace(/\s+/g, "")}`)}
               />
               <InfoRow
                 icon="globe-outline"
                 label="Site web"
-                value={(establishment as any).website || "www.smartqueue.com"}
+                value={((establishment as any).website || DEFAULT_WEBSITE).replace(/^https?:\/\//, "")}
                 color={colors.secondary}
                 colors={colors}
-                onPress={() => (establishment as any).website && Linking.openURL((establishment as any).website)}
+                onPress={() => {
+                  const site: string = (establishment as any).website || DEFAULT_WEBSITE;
+                  Linking.openURL(/^https?:\/\//.test(site) ? site : `https://${site}`);
+                }}
               />
               <InfoRow
                 icon="time-outline"
