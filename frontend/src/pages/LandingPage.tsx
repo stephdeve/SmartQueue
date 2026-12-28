@@ -433,7 +433,7 @@ const FAQ = ({ t }: { t: any }) => {
     },
     {
       q: "Puis-je configurer mes horaires ?",
-      a: "Oui : horaires par jour de la semaine, jours fériés et fermetures exceptionnelles. Un ticket pris hors horaires est automatiquement reporté au prochain jour d'ouverture."
+      a: "Oui : horaires par jour de la semaine, jours fériés et fermetures exceptionnelles. Un ticket n'est valable que le jour où il est pris : il expire au plus tard à minuit. Après la fermeture, un jour fermé ou quand la file est complète, SmartQ refuse le ticket et indique la prochaine ouverture."
     },
     {
       q: "Quelles données sont collectées ?",
