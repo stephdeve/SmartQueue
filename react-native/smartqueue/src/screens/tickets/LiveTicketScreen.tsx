@@ -35,6 +35,7 @@ import { getApiErrorMessage } from "../../utils/errors";
 import { useOfflineStore } from "../../store/offlineStore";
 import CustomBottomSheet from "../../components/ui/BottomSheet";
 import AnnouncementBanner from "../../components/AnnouncementBanner";
+import { bySeverity } from "../../api/announcementsApi";
 
 const { width } = Dimensions.get("window");
 
@@ -1048,7 +1049,7 @@ export const LiveTicketScreen: React.FC<LiveTicketScreenProps> = ({
       >
         <Animated.View style={{ opacity: fadeAnim, transform: [{ translateY: slideAnim }] }}>
           {/* Annonces de l'établissement pour ce service (panne, fermeture…) */}
-          {(displayTicket?.announcements ?? []).map(a => (
+          {bySeverity(displayTicket?.announcements).map(a => (
             <AnnouncementBanner key={a.id} announcement={a} forTicketHolder />
           ))}
 

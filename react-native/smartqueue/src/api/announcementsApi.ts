@@ -47,10 +47,11 @@ export interface NewAnnouncement {
 /** De la plus grave à la moins grave : c'est la première qu'on met en avant. */
 const SEVERITY: AnnouncementType[] = ["closure", "disruption", "request", "info"];
 
-export const mostSevere = (list?: Announcement[] | null): Announcement | null => {
-  if (!list || list.length === 0) return null;
-  return [...list].sort((a, b) => SEVERITY.indexOf(a.type) - SEVERITY.indexOf(b.type))[0];
-};
+/** Copie triée de la plus grave à la moins grave (fermeture d'abord). */
+export const bySeverity = <T extends Announcement>(list?: T[] | null): T[] =>
+  [...(list ?? [])].sort((a, b) => SEVERITY.indexOf(a.type) - SEVERITY.indexOf(b.type));
+
+export const mostSevere = (list?: Announcement[] | null): Announcement | null => bySeverity(list)[0] ?? null;
 
 /** Annonce active qui suspend la prise de ticket pour ce service, s'il y en a une. */
 export const suspensionFor = (

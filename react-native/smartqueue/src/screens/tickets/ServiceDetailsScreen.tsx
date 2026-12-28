@@ -21,7 +21,7 @@ import { Theme } from "../../theme";
 import { useThemeColors } from "../../hooks/useThemeColors";
 import { establishmentsApi, Establishment, AffluenceData, ServiceReviewsResponse, ServiceReview } from "../../api/establishmentsApi";
 import { ticketsApi } from "../../api/ticketsApi";
-import { Announcement, suspensionFor } from "../../api/announcementsApi";
+import { Announcement, bySeverity, suspensionFor } from "../../api/announcementsApi";
 import AnnouncementBanner from "../../components/AnnouncementBanner";
 import { useAuth } from "../../store/authStore";
 import { useTicket } from "../../store/ticketStore";
@@ -341,7 +341,7 @@ export const ServiceDetailsScreen: React.FC = () => {
   // Annonces de l'établissement : on montre celles de tout l'établissement et
   // celles du service choisi. Une annonce qui suspend la prise de ticket grise
   // le bouton (le serveur refuse aussi, c'est lui qui fait foi).
-  const announcements = (establishment?.announcements ?? []).filter(
+  const announcements = bySeverity(establishment?.announcements).filter(
     a => a.service_id === null || a.service_id === selectedServiceId
   );
   const suspension = suspensionFor(establishment?.announcements, selectedServiceId);

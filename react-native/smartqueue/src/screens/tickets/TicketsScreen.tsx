@@ -22,7 +22,7 @@ import { router } from "expo-router";
 import { useFocusEffect } from "@react-navigation/native";
 import * as Haptics from "expo-haptics";
 import AnnouncementBanner from "../../components/AnnouncementBanner";
-import type { Announcement } from "../../api/announcementsApi";
+import { bySeverity, type Announcement } from "../../api/announcementsApi";
 
 const { width } = Dimensions.get("window");
 
@@ -322,7 +322,7 @@ export const TicketsScreen: React.FC = () => {
   const ticketAnnouncements = useMemo(() => {
     const byId = new Map<number, Announcement>();
     activeTickets.forEach(t => (t.announcements ?? []).forEach(a => byId.set(a.id, a)));
-    return [...byId.values()];
+    return bySeverity([...byId.values()]);
   }, [activeTickets]);
 
   const renderActiveTicket = () => {
