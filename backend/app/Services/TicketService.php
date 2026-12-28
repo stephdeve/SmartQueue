@@ -13,6 +13,7 @@ use App\Events\ServiceTicketServed;
 use App\Events\TicketLifecycle\TicketCreated as TicketLifecycleCreated;
 use App\Jobs\SendPushNotification;
 use App\Jobs\SendSmsNotification;
+use App\Models\Announcement;
 use App\Models\Service;
 use App\Models\Ticket;
 use App\Models\User;
@@ -205,6 +206,25 @@ class TicketService
     /**
      * Vérifie qu'un usager peut prendre un ticket sur ce service (capacité + doublon).
      */
+    /**
+     * Refuse la prise de ticket (app et QR) tant qu'une annonce active la suspend.
+     * Les tickets créés au guichet par un agent ne passent pas par ici.
+     */
+    private function assertNotSuspendedByAnnouncement(Service $service): void
+    {
+        $announcement = Announcement::blockingFor($service);
+        if (!$announcement) {
+            return;
+        }
+
+        $title = rtrim($announcement->title);
+        if (!preg_match('/[.!?…]$/u', $title)) {
+            $title .= '.';
+        }
+
+        abort(422, "Prise de ticket suspendue — {$title} {$announcement->message}");
+    }
+
     private function assertCanEnqueue(Service $service, User $user, string $targetDate): void
     {
         // Capacité: appliquée uniquement à la file active du jour cible.
@@ -270,6 +290,9 @@ class TicketService
                         ->whereKey($serviceId)
                         ->lockForUpdate()
                         ->firstOrFail();
+
+            // Annonce de panne ou de fermeture qui suspend la prise de ticket
+            $this->assertNotSuspendedByAnnouncement($service);
 
             // SmartQueueEngine: décide entre file active du jour ou file différée.
             // Aborte si le service est manuellement fermé (override admin).
@@ -377,6 +400,9 @@ class TicketService
                 ->whereKey($service->id)
                 ->lockForUpdate()
                 ->firstOrFail();
+
+            // Annonce de panne ou de fermeture qui suspend la prise de ticket
+            $this->assertNotSuspendedByAnnouncement($service);
 
             // SmartQueueEngine: décide entre file active du jour ou file différée.
             $placement = $this->smartQueue()->decidePlacement($service, Carbon::now());
