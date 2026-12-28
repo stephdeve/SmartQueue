@@ -18,7 +18,8 @@ use Tests\TestCase;
 
 /**
  * Plafond de tickets par jour selon l'offre : Starter 200, Professional 400,
- * Enterprise illimité. Au-delà, l'app et le QR code refusent ; le guichet non.
+ * Enterprise illimité. Seuls les tickets pris par les usagers (app et QR) comptent ;
+ * au-delà, l'app et le QR code refusent. Le guichet ne compte pas et reste ouvert.
  */
 class TicketQuotaTest extends TestCase
 {
@@ -80,8 +81,8 @@ class TicketQuotaTest extends TestCase
         ]);
     }
 
-    /** Tickets déjà délivrés aujourd'hui, répartis sur les deux services. */
-    private function alreadyTaken(int $count, string $date = '2026-10-20'): void
+    /** Tickets déjà pris aujourd'hui par des usagers, répartis sur les deux services. */
+    private function alreadyTaken(int $count, string $date = '2026-10-20', string $source = 'app'): void
     {
         $user = User::factory()->create();
         $rows = [];
@@ -90,9 +91,10 @@ class TicketQuotaTest extends TestCase
                 'user_id' => $user->id,
                 'service_id' => $i % 2 ? $this->guichet->id : $this->caisse->id,
                 // Colonne de 16 caractères : « Q-0001-1020 »
-                'number' => sprintf('Q-%04d-%s', $i, substr(str_replace('-', '', $date), 4)),
+                'number' => sprintf('%s-%04d-%s', $source === 'agent' ? 'G' : 'Q', $i, substr(str_replace('-', '', $date), 4)),
                 'status' => 'closed',
                 'priority' => 'normal',
+                'source' => $i % 3 ? $source : ($source === 'app' ? 'qr_scan' : $source),
                 'valid_date' => $date,
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -137,6 +139,22 @@ class TicketQuotaTest extends TestCase
         Sanctum::actingAs($this->admin);
         $this->postJson('/api/admin/tickets', ['service_id' => $this->guichet->id])->assertSuccessful();
         $this->assertSame(201, Ticket::count());
+    }
+
+    public function test_counter_tickets_do_not_count(): void
+    {
+        $this->subscribe('starter');
+        $this->alreadyTaken(150);
+        $this->alreadyTaken(300, '2026-10-20', 'agent');
+
+        // 300 tickets au guichet n'entament pas les 200 des usagers
+        Sanctum::actingAs($this->admin);
+        $this->postJson('/api/admin/tickets', ['service_id' => $this->guichet->id])->assertSuccessful();
+        $this->getJson('/api/admin/subscription')->assertOk()->assertJsonPath('usage.tickets_today', 150);
+
+        $this->clientTakes()->assertSuccessful();
+        Sanctum::actingAs($this->admin);
+        $this->getJson('/api/admin/subscription')->assertJsonPath('usage.tickets_today', 151);
     }
 
     public function test_limit_resets_the_next_day(): void

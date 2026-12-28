@@ -15,9 +15,9 @@ use Illuminate\Support\Facades\Notification;
 /**
  * Plafond de tickets par jour selon l'offre (config/plans.php, limits.tickets_per_day).
  *
- * - Prise de ticket par le client (app et QR) : refusée une fois le plafond du jour
- *   atteint, jusqu'au lendemain.
- * - Ticket créé au guichet par un agent ou l'admin : jamais refusé, mais compté.
+ * - Seuls les tickets pris par les usagers (app et QR code) sont comptés et
+ *   refusés une fois le plafond du jour atteint, jusqu'au lendemain.
+ * - Ticket créé au guichet par un agent ou l'admin : ni compté, ni refusé.
  * - Admin prévenu une fois par jour à 80 % puis à 100 % ; l'équipe SmartQ à 100 %.
  *
  * Établissement sans abonnement ou offre illimitée : aucun plafond.
@@ -26,16 +26,20 @@ class TicketQuota
 {
     public const WARNING_PERCENT = 80;
 
+    /** Origines des tickets pris par les usagers eux-mêmes */
+    public const CLIENT_SOURCES = ['app', 'qr_scan'];
+
     public static function limitFor(?int $establishmentId): ?int
     {
         return SubscriptionService::limitFor($establishmentId, 'tickets_per_day');
     }
 
-    /** Tickets du jour (tous statuts, guichet compris) de l'établissement. */
+    /** Tickets pris par les usagers ce jour-là (tous statuts, annulés compris). */
     public static function usedOn(int $establishmentId, string $date): int
     {
         return Ticket::query()
             ->whereIn('service_id', Service::query()->select('id')->where('establishment_id', $establishmentId))
+            ->whereIn('source', self::CLIENT_SOURCES)
             ->whereDate('valid_date', $date)
             ->count();
     }

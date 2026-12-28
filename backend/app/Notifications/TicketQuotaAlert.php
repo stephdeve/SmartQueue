@@ -52,7 +52,7 @@ class TicketQuotaAlert extends Notification implements ShouldQueue
             return (new MailMessage())
                 ->subject("Plafond de tickets atteint : {$establishment}")
                 ->greeting('Bonjour,')
-                ->line("{$establishment} a atteint aujourd'hui le plafond de son offre {$planName} : {$this->limit} tickets par jour.")
+                ->line("{$establishment} a atteint aujourd'hui le plafond de son offre {$planName} : {$this->limit} tickets pris par ses clients dans la journée.")
                 ->line('Ses clients ne peuvent plus prendre de ticket en ligne jusqu\'à demain. '.$nextText)
                 ->action('Voir les abonnements', "{$frontend}/dashboard/saas/subscriptions")
                 ->salutation('SmartQ');
@@ -61,11 +61,11 @@ class TicketQuotaAlert extends Notification implements ShouldQueue
         $mail = (new MailMessage())->greeting('Bonjour,');
         if ($this->threshold >= 100) {
             $mail->subject('Limite de tickets atteinte : vos clients ne peuvent plus prendre de ticket aujourd\'hui')
-                ->line("{$establishment} a atteint aujourd'hui les {$this->limit} tickets par jour de l'offre {$planName}.")
+                ->line("Vos clients ont pris aujourd'hui {$this->limit} tickets pour {$establishment} : c'est le maximum par jour de l'offre {$planName}.")
                 ->line('Jusqu\'à demain, vos clients ne peuvent plus prendre de ticket dans l\'app ni par QR code. Vos agents peuvent toujours en créer au guichet.');
         } else {
             $mail->subject("Bientôt la limite de tickets du jour : {$this->used} sur {$this->limit}")
-                ->line("{$establishment} a déjà délivré {$this->used} tickets aujourd'hui, sur les {$this->limit} par jour de l'offre {$planName}.")
+                ->line("Vos clients ont déjà pris {$this->used} tickets aujourd'hui pour {$establishment}, sur les {$this->limit} par jour de l'offre {$planName}.")
                 ->line('Une fois la limite atteinte, vos clients ne pourront plus prendre de ticket dans l\'app ni par QR code jusqu\'à demain.');
         }
 

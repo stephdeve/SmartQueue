@@ -12,10 +12,11 @@
 | Toutes les offres ont les mêmes fonctions : elles se distinguent par le
 | nombre d'agents, de services et de tickets par jour, et par l'accompagnement.
 | Agents et services : limite appliquée à leur création. Tickets par jour
-| (décision du user, pour pousser vers l'offre supérieure) : au-delà, les clients
-| ne peuvent plus prendre de ticket dans l'app ni par QR code jusqu'au
-| lendemain ; un agent peut toujours en créer au guichet. L'admin est prévenu
-| à 80 % et à 100 % (App\Services\TicketQuota).
+| (décision du user, pour pousser vers l'offre supérieure) : seuls les tickets
+| pris par les usagers (app et QR code) comptent ; au-delà, ils ne peuvent plus
+| en prendre jusqu'au lendemain. Les tickets créés au guichet par un agent ne
+| comptent pas et restent possibles. L'admin est prévenu à 80 % et à 100 %
+| (App\Services\TicketQuota).
 */
 
 return [

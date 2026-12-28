@@ -27,7 +27,7 @@ class SubscriptionController extends Controller
             'subscription' => SubscriptionService::present($subscription),
             'pending_subscription' => $user->pending_subscription,
             'catalog' => SubscriptionService::catalog(),
-            // Plafond de tickets du jour (null : illimité) et tickets déjà pris
+            // Plafond de tickets du jour (null : illimité) et tickets déjà pris par les usagers
             'usage' => $establishmentId ? [
                 'tickets_today' => TicketQuota::usedOn((int) $establishmentId, now()->toDateString()),
                 'tickets_per_day' => TicketQuota::limitFor((int) $establishmentId),

@@ -3,8 +3,9 @@
  * - essai gratuit : jours restants (orange à partir de J-7) ;
  * - période payée : rappel à partir de J-7 ;
  * - « Paiement en retard » (posé par subscriptions:check) ou abonnement annulé : rouge ;
- * - plafond de tickets du jour de l'offre : orange à 80 %, rouge une fois atteint
- *   (les clients ne peuvent plus prendre de ticket en ligne jusqu'au lendemain).
+ * - plafond de tickets pris par les usagers (app et QR) dans la journée : orange
+ *   à 80 %, rouge une fois atteint (plus de prise en ligne jusqu'au lendemain ;
+ *   les tickets du guichet ne comptent pas).
  * Chaque bandeau mène à la page Facturation.
  */
 import { useEffect, useState } from 'react'
@@ -102,7 +103,7 @@ function usageNotice(usage: Usage | null, planName: string): Notice | null {
     return {
       key: 'usage',
       tone: 'warning',
-      message: `${formatCount(used)} tickets sur ${formatCount(limit)} aujourd'hui${offer}. À la limite, vos clients ne pourront plus prendre de ticket en ligne jusqu'à demain.`,
+      message: `${formatCount(used)} tickets pris par vos clients aujourd'hui, sur ${formatCount(limit)} par jour${offer}. À la limite, ils ne pourront plus en prendre dans l'app ni par QR code jusqu'à demain.`,
       link: "Passer à l'offre supérieure",
     }
   }
