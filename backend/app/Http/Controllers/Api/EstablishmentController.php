@@ -55,6 +55,9 @@ class EstablishmentController extends Controller
             $query->withExists(['favoritedBy as is_favorited' => fn ($q) => $q->where('user_id', $user->id)]);
         }
 
+        // Annonces en cours : badge dans la liste et sur la carte de l'app
+        $query->with(['activeAnnouncements.service:id,name']);
+
         if ($lat !== null && $lng !== null) {
             $lat = (float) $lat;
             $lng = (float) $lng;
@@ -95,6 +98,7 @@ class EstablishmentController extends Controller
                 $builder->whereRaw('LOWER(name) LIKE ?', [$needle])
                         ->orWhereRaw('LOWER(address) LIKE ?', [$needle]);
             })
+            ->with(['activeAnnouncements.service:id,name'])
             ->orderBy('name')
             ;
         $paginator = $builder->paginate($perPage);
@@ -109,6 +113,7 @@ class EstablishmentController extends Controller
         $est = Establishment::query()
             ->where('id', $id)
             ->when($user, fn ($q) => $q->withExists(['favoritedBy as is_favorited' => fn ($q2) => $q2->where('user_id', $user->id)]))
+            ->with(['activeAnnouncements.service:id,name'])
             ->with(['services' => function ($q) {
                 $q->with('workingDays')
                   ->withCount(['tickets as people_waiting' => function ($q2) {

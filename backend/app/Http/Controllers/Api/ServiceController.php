@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Models\Announcement;
 use App\Models\Service;
 use App\Http\Resources\ServiceResource;
 use App\Services\ServiceAvailabilityService;
@@ -63,6 +64,9 @@ class ServiceController extends Controller
                 $q->where('status', 'waiting')->whereDate('valid_date', now()->toDateString());
             }])
             ->findOrFail($id);
+
+        // Annonces en cours pour ce service (les siennes et celles de l'établissement)
+        $service->setRelation('activeAnnouncements', collect(Announcement::publicListForService($service)));
 
         return new ServiceResource($service);
     }

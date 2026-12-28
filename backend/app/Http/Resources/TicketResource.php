@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use App\Models\Announcement;
 use App\Models\Ticket;
 
 class TicketResource extends JsonResource
@@ -90,6 +91,14 @@ class TicketResource extends JsonResource
                 'avg_service_time_minutes' => $this->service->avg_service_time_minutes,
                 'max_call_attempts' => (int) ($this->service->max_call_attempts ?? 2),
             ] : null,
+            // Annonces en cours pour le service du ticket, montrées au seul détenteur
+            // d'un ticket encore actif (pas de requête en plus pour les listes du personnel)
+            'announcements' => $this->when(
+                $this->service
+                    && $request->user()?->id === $this->user_id
+                    && in_array($this->status, ['waiting', 'called', 'en_route', 'present', 'absent'], true),
+                fn () => Announcement::publicListForService($this->service),
+            ),
             // Résumé de l'établissement avec coordonnées
             'establishment' => ($this->service && $this->service->establishment) ? [
                 'id' => $this->service->establishment->id,

@@ -53,4 +53,15 @@ class Establishment extends Model
     {
         return $this->belongsToMany(User::class, 'favorites')->withTimestamps();
     }
+
+    public function announcements()
+    {
+        return $this->hasMany(Announcement::class);
+    }
+
+    /** Annonces visibles en ce moment (bandeau dans l'app). */
+    public function activeAnnouncements()
+    {
+        return $this->hasMany(Announcement::class)->active()->orderBy('starts_at');
+    }
 }

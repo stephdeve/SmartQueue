@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DeviceController;
+use App\Http\Controllers\Api\AnnouncementController;
 use App\Http\Controllers\Api\EstablishmentController;
 use App\Http\Controllers\Api\ServiceController;
 use App\Http\Controllers\Api\TicketController;
@@ -189,6 +190,14 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('agent/tickets/stats', [AdminTicketController::class, 'stats']);
         Route::get('agent/tickets/export', [AdminTicketController::class, 'export']);
         Route::get('agent/tickets/{ticketId}', [AdminTicketController::class, 'show'])->whereNumber('ticketId');
+
+        // Annonces aux clients (panne, fermeture, demande…) : l'admin pour tout son
+        // établissement, l'agent pour ses services
+        Route::get('announcements', [AnnouncementController::class, 'index']);
+        Route::get('announcements/audience', [AnnouncementController::class, 'audience']);
+        Route::post('announcements', [AnnouncementController::class, 'store']);
+        Route::patch('announcements/{announcement}', [AnnouncementController::class, 'update'])->whereNumber('announcement');
+        Route::post('announcements/{announcement}/end', [AnnouncementController::class, 'end'])->whereNumber('announcement');
 
         // Agent Dashboard routes
         Route::get('agent/dashboard/stats', [AgentDashboardController::class, 'stats']);

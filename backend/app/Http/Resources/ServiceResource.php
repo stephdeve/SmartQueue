@@ -50,6 +50,8 @@ class ServiceResource extends JsonResource
                 'qr_code_url' => $this->qr_code_url,
                 'qr_generated_at' => $this->qr_generated_at?->toIso8601String(),
             ]),
+            // Annonces en cours (détail d'un service uniquement)
+            'announcements' => $this->whenLoaded('activeAnnouncements'),
             // Etablissement parent (résumé)
             'establishment' => $this->whenLoaded('establishment', function () {
                 return [

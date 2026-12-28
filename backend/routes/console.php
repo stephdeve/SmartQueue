@@ -42,6 +42,9 @@ $sweep('tickets:expire-stale', 'everyFiveMinutes');
 $sweep('queue:activate-deferred', 'everyMinute');
 $sweep('queue:close-day', 'everyMinute');
 
+// Notification des annonces programmées, dès que leur heure de début est passée
+$sweep('announcements:send-due', 'everyMinute');
+
 // Signaux de vie pour le diagnostic de production (super admin → Paramètres)
 Schedule::call(fn () => \Illuminate\Support\Facades\Cache::forever('heartbeat:scheduler', now()->toIso8601String()))
     ->everyMinute()

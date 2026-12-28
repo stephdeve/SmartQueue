@@ -38,6 +38,9 @@ class EstablishmentResource extends JsonResource
             'services_count' => isset($this->services_count) ? (int) $this->services_count : null,
             // Favori de l'utilisateur connecté
             'is_favorited' => (bool) ($this->is_favorited ?? false),
+            // Annonces en cours (panne, fermeture…), si chargées par le contrôleur
+            'announcements' => $this->whenLoaded('activeAnnouncements', fn () => $this->activeAnnouncements
+                ->map->toPublicArray()->values()),
             // Date de création
             'created_at' => $this->created_at,
         ];
