@@ -302,6 +302,9 @@ class TicketService
 
             $this->assertCanEnqueue($service, $user, $targetDate);
 
+            // Plafond de tickets du jour selon l'offre de l'établissement
+            $quota = app(TicketQuota::class)->assertClientCanTake($service, $targetDate);
+
             // Génération d'un numéro lisible (jour cible + incrément local au service)
             $number = $this->nextTicketNumber($service, $targetDate);
 
@@ -326,6 +329,10 @@ class TicketService
                         'last_distance_m' => $this->estimateDistanceMeters($lat, $lng, $service),
                         'last_seen_at' => Carbon::now(),
                     ]);
+
+            if ($quota) {
+                app(TicketQuota::class)->afterTicketTaken((int) $service->establishment_id, $targetDate, $quota[0], $quota[1] + 1);
+            }
 
             // ETA only meaningful for today's active queue. Deferred tickets show as "reported".
             $eta = $isDeferred ? null : $this->estimateWaitTime($service, $ticket);
@@ -411,6 +418,9 @@ class TicketService
 
             $this->assertCanEnqueue($service, $user, $targetDate);
 
+            // Plafond de tickets du jour selon l'offre de l'établissement
+            $quota = app(TicketQuota::class)->assertClientCanTake($service, $targetDate);
+
             // Génération d'un numéro lisible (jour cible)
             $number = $this->nextTicketNumber($service, $targetDate);
 
@@ -434,6 +444,10 @@ class TicketService
                 'defer_reason' => $placement['reason'],
                 'last_seen_at' => Carbon::now(),
             ]);
+
+            if ($quota) {
+                app(TicketQuota::class)->afterTicketTaken((int) $service->establishment_id, $targetDate, $quota[0], $quota[1] + 1);
+            }
 
             // ETA only meaningful for today's active queue.
             $eta = $isDeferred ? null : $this->estimateWaitTime($service, $ticket);

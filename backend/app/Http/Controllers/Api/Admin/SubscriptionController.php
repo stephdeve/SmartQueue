@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Subscription;
 use App\Services\SubscriptionService;
+use App\Services\TicketQuota;
 use Illuminate\Http\Request;
 
 class SubscriptionController extends Controller
@@ -26,6 +27,11 @@ class SubscriptionController extends Controller
             'subscription' => SubscriptionService::present($subscription),
             'pending_subscription' => $user->pending_subscription,
             'catalog' => SubscriptionService::catalog(),
+            // Plafond de tickets du jour (null : illimité) et tickets déjà pris
+            'usage' => $establishmentId ? [
+                'tickets_today' => TicketQuota::usedOn((int) $establishmentId, now()->toDateString()),
+                'tickets_per_day' => TicketQuota::limitFor((int) $establishmentId),
+            ] : null,
         ]);
     }
 }

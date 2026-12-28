@@ -10,9 +10,12 @@
 | établissement). Une limite à null signifie « illimité ».
 |
 | Toutes les offres ont les mêmes fonctions : elles se distinguent par le
-| nombre d'agents et de services, et par l'accompagnement. Les limites sont
-| appliquées à la création d'un agent ou d'un service, jamais aux tickets (un
-| plafond refuserait des clients en pleine journée).
+| nombre d'agents, de services et de tickets par jour, et par l'accompagnement.
+| Agents et services : limite appliquée à leur création. Tickets par jour
+| (décision du user, pour pousser vers l'offre supérieure) : au-delà, les clients
+| ne peuvent plus prendre de ticket dans l'app ni par QR code jusqu'au
+| lendemain ; un agent peut toujours en créer au guichet. L'admin est prévenu
+| à 80 % et à 100 % (App\Services\TicketQuota).
 */
 
 return [
@@ -32,8 +35,9 @@ return [
             'price_from' => false,
             'description' => 'Pour une agence avec quelques guichets',
             'popular' => false,
-            'limits' => ['agents' => 3, 'services' => 5],
+            'limits' => ['agents' => 3, 'services' => 5, 'tickets_per_day' => 200],
             'features' => [
+                "Jusqu'à 200 tickets par jour",
                 "Jusqu'à 3 agents",
                 "Jusqu'à 5 services",
                 'File d\'attente virtuelle et ticket par QR code',
@@ -48,8 +52,9 @@ return [
             'price_from' => false,
             'description' => 'Pour une agence très fréquentée',
             'popular' => true,
-            'limits' => ['agents' => 10, 'services' => null],
+            'limits' => ['agents' => 10, 'services' => null, 'tickets_per_day' => 400],
             'features' => [
+                "Jusqu'à 400 tickets par jour",
                 "Jusqu'à 10 agents",
                 'Services illimités',
                 'File d\'attente virtuelle et ticket par QR code',
@@ -65,8 +70,9 @@ return [
             'price_from' => true,
             'description' => 'Pour les réseaux de plusieurs agences, sur devis',
             'popular' => false,
-            'limits' => ['agents' => null, 'services' => null],
+            'limits' => ['agents' => null, 'services' => null, 'tickets_per_day' => null],
             'features' => [
+                'Tickets illimités',
                 'Agents illimités',
                 'Services illimités',
                 'Toutes les fonctions de Professional',

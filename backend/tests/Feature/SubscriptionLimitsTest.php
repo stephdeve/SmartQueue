@@ -143,12 +143,12 @@ class SubscriptionLimitsTest extends TestCase
         }
     }
 
-    public function test_catalog_no_longer_has_a_daily_ticket_cap(): void
+    public function test_catalog_limits_include_daily_tickets_with_enterprise_unlimited(): void
     {
         $this->getJson('/api/plans')
             ->assertOk()
-            ->assertJsonPath('plans.0.limits', ['agents' => 3, 'services' => 5])
-            ->assertJsonPath('plans.1.limits', ['agents' => 10, 'services' => null])
-            ->assertJsonPath('plans.2.limits', ['agents' => null, 'services' => null]);
+            ->assertJsonPath('plans.0.limits', ['agents' => 3, 'services' => 5, 'tickets_per_day' => 200])
+            ->assertJsonPath('plans.1.limits', ['agents' => 10, 'services' => null, 'tickets_per_day' => 400])
+            ->assertJsonPath('plans.2.limits', ['agents' => null, 'services' => null, 'tickets_per_day' => null]);
     }
 }

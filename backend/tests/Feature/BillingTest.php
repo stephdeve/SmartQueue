@@ -131,6 +131,9 @@ class BillingTest extends TestCase
         $this->assertSame(60000, $options['professional-month']['amount']);
         $this->assertSame(576000, $options['professional-year']['amount']);
         $this->assertSame(90000, $options['enterprise-month']['amount']);
+        $this->assertSame(200, $options['starter-month']['tickets_per_day']);
+        $this->assertSame(400, $options['professional-month']['tickets_per_day']);
+        $this->assertNull($options['enterprise-month']['tickets_per_day']);
         $this->assertSame(864000, $options['enterprise-year']['amount']);
     }
 

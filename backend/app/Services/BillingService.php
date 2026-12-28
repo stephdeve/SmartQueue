@@ -51,7 +51,7 @@ class BillingService
         return SubscriptionService::monthlyAmount($plan, $cycle) * self::CYCLES[$cycle];
     }
 
-    /** @return list<array{plan: string, name: string, billing_cycle: string, months: int, amount: int}> */
+    /** @return list<array{plan: string, name: string, billing_cycle: string, months: int, amount: int, tickets_per_day: int|null}> */
     public static function options(): array
     {
         $options = [];
@@ -66,6 +66,7 @@ class BillingService
                     'billing_cycle' => $cycle,
                     'months' => $months,
                     'amount' => self::amountFor($plan, $cycle),
+                    'tickets_per_day' => SubscriptionService::plan($plan)['limits']['tickets_per_day'] ?? null,
                 ];
             }
         }
