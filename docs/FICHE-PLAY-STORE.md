@@ -74,12 +74,16 @@ Première version de SmartQ : ticket par QR code, suivi de la file en temps rée
 |---|---|---|
 | Icône | 512 × 512 px, PNG 32 bits, 1 Mo au plus | `docs/play-store/icone-512.png` |
 | Image de présentation | 1 024 × 500 px, JPEG ou PNG 24 bits (sans transparence) | `docs/play-store/image-presentation-1024x500.png` |
-| Captures d'écran de téléphone | au moins 2, au plus 8 ; JPEG ou PNG 24 bits ; côté court de 320 px au moins, côté long de 3 840 px au plus, rapport 16:9 ou 9:16 |
+| Captures d'écran de téléphone | au moins 2, au plus 8 ; JPEG ou PNG 24 bits ; côté court de 320 px au moins, côté long de 3 840 px au plus, rapport 16:9 ou 9:16 | `docs/play-store/captures/` (7 captures, 1 080 × 1 920 px) |
 
-Captures conseillées : le ticket en direct, le scan du QR code, la carte des
-établissements, la fiche d'un service avec son affluence, l'écran de l'agent.
-Elles doivent montrer de vraies données : prendre les captures une fois qu'un
-établissement réel est configuré.
+Les captures sont numérotées dans l'ordre où les déposer : le ticket en direct,
+la fiche d'un établissement avec son annonce, l'affluence d'un service, le choix
+du service, l'onglet « File d'attente », puis côté agent la gestion de la file et
+la rédaction d'une annonce. Elles viennent d'une compilation de production de
+l'app (même code que la version 6), branchée sur une base de démonstration locale :
+les établissements portent « Démo » dans leur nom et aucune donnée réelle d'usager
+n'y figure. À refaire avec un vrai établissement quand un pilote
+accepte d'apparaître dans la fiche.
 
 ## Accès à l'application (Contenu de l'application)
 
