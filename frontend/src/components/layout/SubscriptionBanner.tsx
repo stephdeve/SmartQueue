@@ -19,6 +19,8 @@ interface SubscriptionInfo {
 
 const DAY = 86_400_000
 
+export const SUBSCRIPTION_UPDATED_EVENT = 'smartq:subscription-updated'
+
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
 
 const formatDate = (iso: string) =>
@@ -33,12 +35,17 @@ export default function SubscriptionBanner() {
   useEffect(() => {
     if (user?.role !== 'admin') return
     let alive = true
-    api
-      .get('/api/admin/subscription')
-      .then((r) => alive && setSub((r.data?.subscription as SubscriptionInfo) ?? null))
-      .catch(() => alive && setSub(null))
+    const load = () =>
+      api
+        .get('/api/admin/subscription')
+        .then((r) => alive && setSub((r.data?.subscription as SubscriptionInfo) ?? null))
+        .catch(() => alive && setSub(null))
+    load()
+    // Émis par la page Facturation quand un règlement vient d'être confirmé
+    window.addEventListener(SUBSCRIPTION_UPDATED_EVENT, load)
     return () => {
       alive = false
+      window.removeEventListener(SUBSCRIPTION_UPDATED_EVENT, load)
     }
   }, [user?.role])
 
