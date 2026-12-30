@@ -228,6 +228,16 @@ const Features = ({ t }: { t: any }) => {
 
 // ─── SECTIONS ───────────────────────────────────────────────────────────────
 
+// Fiche Play Store de l'application des usagers et des agents.
+// Badge officiel de Google (artwork non modifié), toujours relié à la fiche.
+const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.stephdeve.smartq";
+
+const GooglePlayBadge = () => (
+  <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" className="inline-block shrink-0 hover:opacity-90 transition-opacity">
+    <img src="/google-play-badge-fr.png" alt="Disponible sur Google Play" width={646} height={250} className="h-[60px] w-auto" />
+  </a>
+);
+
 const Hero = ({ t }: { t: any }) => (
   <section className="relative min-h-[90vh] flex flex-col items-center justify-center pt-24 px-6 overflow-hidden">
     <div className="absolute top-1/4 -left-20 w-[400px] h-[400px] bg-blue-600/5 blur-[100px] rounded-full pointer-events-none" />
@@ -247,6 +257,10 @@ const Hero = ({ t }: { t: any }) => (
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="flex flex-wrap gap-3 pt-2">
           <Link to="/signup" className="px-6 py-3.5 text-white rounded-xl font-bold text-sm hover:scale-[1.02] active:scale-[0.98] transition-all shadow-lg shadow-blue-600/10" style={{ background: t.accent }}>Démarrer l'essai gratuit</Link>
           <a href="#ecosystem" className="px-6 py-3.5 border border-border rounded-xl font-bold text-sm hover:bg-surface transition-all" style={{ color: t.text}}>Découvrir l'écosystème</a>
+        </motion.div>
+        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <GooglePlayBadge />
+          <span className="text-[12px] font-semibold" style={{ color: t.textMid }}>L'application des usagers et des agents, sur Android.</span>
         </motion.div>
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} className="flex flex-wrap gap-x-8 gap-y-3 pt-8 border-t border-border" style={{ borderColor: t.border }}>
           {["Ticket par QR code", "Alertes push", "Position en temps réel"].map((label) => (
@@ -589,6 +603,7 @@ export default function LandingPage() {
               <Link to="/signup" className="px-8 py-4 bg-white text-blue-600 rounded-xl font-black text-sm hover:scale-105 transition-transform">Démarrer maintenant</Link>
               <Link to="/login" className="px-8 py-4 bg-white/10 backdrop-blur-md rounded-xl font-black text-sm hover:bg-white/20 transition-all">J'ai déjà un compte</Link>
             </div>
+            <div className="flex justify-center"><GooglePlayBadge /></div>
             <p className="text-sm text-white/80">
               Une question ? Écrivez-nous sur WhatsApp :{" "}
               <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="font-bold text-white underline underline-offset-4">{WHATSAPP_LABEL}</a>
@@ -601,9 +616,11 @@ export default function LandingPage() {
           <div className="flex items-center gap-2"><div className="w-5 h-5 rounded-md flex items-center justify-center text-white text-[8px] font-black" style={{ background: t.accent }}>SQ</div><span>© {new Date().getFullYear()} SmartQ</span></div>
           <div className="flex flex-wrap justify-center gap-x-8 gap-y-3">
             <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="hover:text-blue-500">WhatsApp</a>
+            <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" className="hover:text-blue-500">Application Android</a>
             <Link to="/login" className="hover:text-blue-500">Connexion</Link><Link to="/signup" className="hover:text-blue-500">Créer un compte</Link><a href="#faq" className="hover:text-blue-500">FAQ</a><Link to="/confidentialite" className="hover:text-blue-500">Confidentialité</Link><Link to="/suppression-compte" className="hover:text-blue-500">Supprimer mon compte</Link>
           </div>
         </div>
+        <p className="max-w-7xl mx-auto mt-10 text-center text-[10px]" style={{ color: t.textMid }}>Google Play et le logo Google Play sont des marques de Google LLC.</p>
       </footer>
     </div>
   );
