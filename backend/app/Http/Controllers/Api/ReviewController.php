@@ -10,13 +10,18 @@ use Illuminate\Http\Request;
 class ReviewController extends Controller
 {
     /**
-     * Avis publics pour un service.
+     * Avis publics pour un service : note et date seulement.
      * GET /api/services/{service}/reviews
+     *
+     * Le commentaire et le nom de l'auteur ne sont jamais publiés : sans signalement
+     * ni modération dans l'app, du texte libre visible par tous serait du contenu
+     * généré par les utilisateurs au sens des règles de Google Play. Les commentaires
+     * restent enregistrés.
      */
     public function index(\App\Models\Service $service)
     {
         $reviews = Review::where('service_id', $service->id)
-            ->with('user:id,name')
+            ->select(['id', 'service_id', 'rating', 'created_at'])
             ->latest()
             ->paginate(20);
 
